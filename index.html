@@ -151,6 +151,11 @@ th{font-size:.9rem}
 .talkq{margin:6px 0 10px;padding-left:1.3em}.talkq li{margin:6px 0;line-height:1.65}
 .wl{display:none}.pb{display:none}
 @media print{.wl{display:block;height:30px;border-bottom:1px solid #999}.pb{display:block;break-before:page;height:0}.talksheet{break-inside:avoid}}
+.fullw{width:calc(100vw - 64px);max-width:none;margin-left:calc(50% - 50vw + 32px);box-sizing:border-box}
+.fullw table{font-size:1rem}.fullw th{font-size:.95rem}.fullw td,.fullw th{padding:11px 10px}
+.fullw table.mx{font-size:.95rem}.fullw table.mx td,.fullw table.mx th{padding:8px 4px}
+@media(max-width:860px){.fullw{width:auto;margin-left:0}}
+@media print{.fullw{width:auto;margin-left:0}}
 .snav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 16px}
 .snav button{padding:13px 8px 11px;border-radius:14px;border:1.5px solid #9fbcae;background:#eef3ee;font:inherit;color:var(--main-d);cursor:pointer;text-align:center;line-height:1.35}
 .snav button:hover{background:#dfeae2}
@@ -618,7 +623,7 @@ function healthBox(t){
 const ka = (k,a) => AUD==="adult" ? a : k;
 
 /* ---------- 비교 질문: 점수가 비슷한 후보 유형들만 놓고 한 번 더 물어본다 (어린이용 CMP_Q / 어른용 CMP_QA) ---------- */
-const SELF_WORD = "자기이해란 자신의 생각, 감정과 행동을 관찰하고 생각하며 수용하는 것이다.";
+const SELF_WORD = "자기이해란<br>자신의 생각, 감정과 행동을<br>관찰하고 생각하며 수용하는 것이다.";   // 세 줄로 나누어 보여 준다
 const selfWord = () => `<blockquote class="selfword">${SELF_WORD}</blockquote>`;
 const JOURNEY = "이런 질문들을 통해 나를 조금씩 알아가는 거예요. 조금 귀찮을 수 있지만, 정답을 맞히는 시험이 아니라 나를 만나러 가는 여행이에요. 나를 알아가는 여정을 즐겨 보세요.";
 const CMP_Q = [
@@ -2187,7 +2192,7 @@ function mindTypes(st){
     </table></div>
     <h3>유형끼리 오간 마음</h3>
     <p class="sub">가로줄이 고른 학생의 유형, 세로줄이 고름을 받은 학생의 유형이에요. 칸의 앞 숫자는 '가까운 거리', 뒤 숫자는 '아직 어색한 거리'로 고른 횟수이고, 괄호는 고를 수 있었던 횟수예요.</p>
-    <div style="overflow-x:auto"><table style="font-size:.85rem;text-align:center">
+    <div style="overflow-x:auto"><table class="mx" style="text-align:center">
       <tr><th style="white-space:normal">고른 유형 ↓ / 받은 유형 →</th>${types.map(t=>`<th style="text-align:center">${t}번</th>`).join("")}</tr>
       ${types.map(a=>`<tr><th>${a}번 <span class="sub" style="font-weight:400">${TYPES_K[a].nick}</span></th>${types.map(b=>{ const c=cell[a][b]; if(!c.all) return `<td style="text-align:center;color:#b3a99c">–</td>`;
         return `<td style="text-align:center;${c.n>c.f?"background:#e4efe8":c.f>c.n?"background:#f8e1d6":""}"><b>${c.n}</b> / <b style="${c.f?"color:#a8463c":""}">${c.f}</b> <span class="sub">(${c.all})</span></td>`; }).join("")}</tr>`).join("")}
@@ -2259,7 +2264,7 @@ function teacherMind(mv){
   else if(sub==="types") s+=mindTypes(st);
   else if(sub==="matrix") s+=`<h2>전체 표</h2>
     <p class="sub">가로줄이 고른 학생, 세로줄이 고름을 받은 학생이에요. 1 가까운 거리, 2 보통 거리, 3 아직 어색한 거리, ★ 친해지고 싶은 친구.</p>
-    <div style="overflow-x:auto"><table style="font-size:.8rem;text-align:center">
+    <div style="overflow-x:auto"><table class="mx" style="text-align:center">
       <tr><th style="white-space:normal">고른 학생 ↓ / 받은 학생 →</th>${st.names.map(n=>`<th style="text-align:center">${esc(n)}</th>`).join("")}</tr>
       ${st.kids.map(a=>`<tr><th>${esc(a)}</th>${st.names.map(b=>{ if(a===b) return `<td style="background:#ebe5da;text-align:center">–</td>`; const v=st.get(a,b); if(!v) return `<td></td>`;
         return `<td style="text-align:center;${v.d===1?"background:#e4efe8":v.d===3?"background:#f8e1d6;color:#a8463c;font-weight:700":""}">${v.d}${v.w?"★":""}</td>`; }).join("")}</tr>`).join("")}
@@ -2294,7 +2299,7 @@ function mindPage(){
   const back = S.cvFrom==="teacher"?["teacher","◀ 선생님 모드로"]:S.cvFrom==="result"?["result","◀ 결과로"]:["home","◀ 처음으로"];
   const body = S.mvErr ? `<div class="note">${esc(S.mvErr)}</div>` : !mv ? `<p class="sub">불러오는 중이에요…</p>` : cvIsTeacher() ? teacherMind(mv) : studentMind(mv);
   return `
-  <div class="card">
+  <div class="card${cvIsTeacher()?" fullw":""}">
     <div class="row between"><h1 style="margin:0">${esc(clsName(cls))}</h1><button class="btn ghost small noprint" data-act="goto" data-v="${back[0]}">${back[1]}</button></div>
     ${cvTabs()}
     ${body}
