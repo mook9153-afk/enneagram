@@ -1877,7 +1877,7 @@ V.admin = () => {
   const a=S.adm;
   if(!a) return `<div class="card center"><p>불러오는 중이에요…</p><button class="btn ghost" data-act="goto" data-v="teacher">◀ 우리 반으로</button></div>`;
   const label={ok:"사용 중",pending:"승인 대기",blocked:"사용 중지"}, color={ok:"#2f6d57",pending:"#a5772a",blocked:"#a8463c"};
-  const pend=a.teachers.filter(t=>t.status==="pending");
+  const pend=a.teachers.filter(t=>t.status==="pending"), asks=a.teachers.filter(t=>t.pwreq&&!t.me);
   const btn=(act,t,text,cls)=>`<button class="btn ${cls||"ghost"} small" data-act="${act}" data-v="${esc(t.id)}">${text}</button>`;
   return `
   <div class="card">
@@ -1900,6 +1900,12 @@ V.admin = () => {
     <p style="font-size:1.6rem;font-weight:800;letter-spacing:.12em;margin:.3em 0">${esc(S.atemp.pw)}</p>
     <p class="sub">이 화면을 벗어나면 다시 볼 수 없어요. 선생님께 전해 주고, 로그인한 뒤 '비밀번호 바꾸기'로 바꾸도록 안내해 주세요.</p>
     <button class="btn ghost small noprint" data-act="atempclose">확인했어요</button></div>`:""}
+  ${asks.length?`<div class="card" style="border:3px solid #e3cf9f">
+    <h2 style="margin-top:0">비밀번호 초기화를 요청한 선생님 ${asks.length}명</h2>
+    <p class="sub">본인이 요청한 것이 맞는지 확인한 뒤 초기화해 주세요. 임시 비밀번호가 나오면 선생님께 직접 전해 주세요.</p>
+    ${asks.map(t=>`<div class="row between box"><div><b>${esc(t.name)}</b> <span class="sub">아이디 ${esc(t.loginId)}</span></div>
+      <div class="row noprint">${btn("areset",t,"비밀번호 초기화","")}</div></div>`).join("")}
+  </div>`:""}
   ${pend.length?`<div class="card" style="border:3px solid #e3cf9f">
     <h2 style="margin-top:0">승인을 기다리는 선생님 ${pend.length}명</h2>
     ${pend.map(t=>`<div class="row between box"><div><b>${esc(t.name)}</b> <span class="sub">아이디 ${esc(t.loginId)} · ${esc(t.created)} 신청</span></div>
@@ -1910,7 +1916,7 @@ V.admin = () => {
     <div style="overflow-x:auto"><table>
       <tr><th>이름</th><th>아이디</th><th>가입일</th><th>상태</th><th>반</th><th>검사</th><th class="noprint">관리</th></tr>
       ${a.teachers.map(t=>`<tr>
-        <td><b>${esc(t.name)}</b>${t.admin?` <span class="tag">관리자</span>`:""}${t.me?` <span class="tag">나</span>`:""}</td>
+        <td><b>${esc(t.name)}</b>${t.admin?` <span class="tag">관리자</span>`:""}${t.me?` <span class="tag">나</span>`:""}${t.pwreq&&!t.me?` <span class="tag" style="background:#f3e3c0">비밀번호 요청</span>`:""}</td>
         <td>${esc(t.loginId)}</td><td class="sub">${esc(t.created)}</td>
         <td><b style="color:${color[t.status]||"#756b62"}">${label[t.status]||esc(t.status)}</b></td>
         <td>${t.classes}</td><td>${t.results}</td>
@@ -1919,12 +1925,28 @@ V.admin = () => {
           ${btn("areset",t,"비밀번호 초기화")}${btn("adel",t,"삭제","danger")}</div>`}</td></tr>`).join("")}
     </table></div>
     <p class="sub">· <b>사용 중지</b>: 로그인과 반 관리를 막아요. 자료는 그대로 남고, '다시 사용'으로 풀 수 있어요.<br>
-    · <b>비밀번호 초기화</b>: 임시 비밀번호를 만들어 줘요.<br>
+    · <b>비밀번호 초기화</b>: 임시 비밀번호를 만들어 줘요. 비밀번호를 잊은 선생님이 로그인 화면에서 요청하면 위에 표시돼요.<br>
     · <b>삭제</b>: 그 선생님의 반과 학생 결과까지 모두 지워요. 되돌릴 수 없어요.</p>
   </div>`;
 };
 
 function teacherOnline(){
+  if(!S.tok && S.tform==="forgot") return `
+  <div class="card">
+    <div class="center"><h1>비밀번호를 잊었어요</h1>
+    <p class="sub">비밀번호는 암호로 바뀌어 저장되어서 다시 알려 드릴 수는 없어요. 대신 새 비밀번호로 바꿀 수 있어요.</p></div>
+    ${S.tnote?`<div class="calm">${esc(S.tnote)}</div>`:""}
+    <div style="max-width:420px;margin:0 auto">
+      <h3>관리자에게 초기화 요청하기</h3>
+      <p class="sub">가입할 때 쓴 아이디와 선생님 이름을 적어 보내면 관리자 화면에 요청이 표시돼요. 관리자가 임시 비밀번호를 만들어 알려 주면, 그것으로 로그인한 뒤 '비밀번호 바꾸기'로 바꾸세요.</p>
+      <label for="fid"><b>아이디</b></label><input id="fid" type="text" maxlength="20" autocomplete="username" autocapitalize="none"><p></p>
+      <label for="fnm"><b>선생님 이름</b> <span class="sub">가입할 때 적은 이름</span></label><input id="fnm" type="text" maxlength="20" autocomplete="off">
+      <p></p><button class="btn wide" data-act="tforgot">관리자에게 요청 보내기</button>
+      <div class="note" style="margin-top:16px"><b>관리자 선생님 본인이 잊었다면</b><br>
+        이 앱의 자료가 들어 있는 구글 시트(에니어그램 반 관리)를 열고, <b>teachers</b> 탭에서 내 아이디가 있는 줄의 <b>newpw</b> 칸에 새 비밀번호(6자 이상)를 적어 주세요. 그 비밀번호로 로그인하면 비밀번호가 바뀌고 칸은 자동으로 지워져요. 다른 선생님의 비밀번호도 같은 방법으로 바꿔 줄 수 있어요.</div>
+      <p></p><button class="btn ghost wide" data-act="tform" data-v="login">◀ 로그인으로</button>
+    </div>
+  </div>`;
   if(!S.tok){
     const up = S.tform==="signup";
     return `
@@ -1940,8 +1962,9 @@ function teacherOnline(){
       ${up?`<label for="tnm"><b>선생님 이름</b> <span class="sub">학생 화면에 '○○ 선생님 반'으로 보여요</span></label><input id="tnm" type="text" maxlength="20" autocomplete="off"><p></p>`:""}
       <label for="tid"><b>아이디</b>${up?` <span class="sub">영문 소문자·숫자 4~20자</span>`:""}</label><input id="tid" type="text" maxlength="20" autocomplete="username" autocapitalize="none"><p></p>
       <label for="tpw"><b>비밀번호</b>${up?` <span class="sub">6자 이상</span>`:""}</label><input id="tpw" type="password" maxlength="50" autocomplete="${up?"new-password":"current-password"}">
-      ${up?`<p class="sub">비밀번호를 잊으면 다시 찾을 수 없어요. 다른 곳에서 쓰지 않는 비밀번호로 만들어 주세요.</p>`:""}
+      ${up?`<p class="sub">다른 곳에서 쓰지 않는 비밀번호로 만들어 주세요. 잊었을 때는 로그인 화면의 '비밀번호를 잊었어요'에서 다시 정할 수 있어요.</p>`:""}
       <p></p><button class="btn wide" data-act="${up?"tsignup":"tlogin"}">${up?"가입하고 시작하기":"로그인"}</button>
+      ${up?"":`<p class="center" style="margin:10px 0 0"><button class="linkbtn" data-act="tform" data-v="forgot">비밀번호를 잊었어요</button></p>`}
       <p></p><button class="btn ghost wide" data-act="home">처음으로</button>
     </div>
   </div>`;
@@ -2291,6 +2314,13 @@ Object.assign(A,{
   aud(v){ S.aud=v; render(); },
   resend(){ if(S.rec){ S.rec.synced=undefined; const el=document.getElementById("sync"); if(el) el.innerHTML=syncHTML(S.rec); pushResult(S.rec); } },
   tform(v){ S.tform=v; S.tnote=""; render(); },
+  async tforgot(){
+    const loginId=document.getElementById("fid").value.trim().toLowerCase(), name=document.getElementById("fnm").value.trim();
+    if(!loginId||!name){ toast("아이디와 선생님 이름을 적어 주세요"); return; }
+    toast("잠시만요…");
+    try{ await api("pwRequest",{loginId,name}); }catch(e){ toast(e.message); return; }
+    S.tform="login"; S.tnote="요청을 보냈어요. 아이디와 이름이 가입한 것과 같으면 관리자 화면에 표시돼요. 관리자가 임시 비밀번호를 알려 주면 그것으로 로그인해 주세요."; render();
+  },
   async tlogin(){
     const loginId=document.getElementById("tid").value.trim(), password=document.getElementById("tpw").value;
     if(!loginId||!password){ toast("아이디와 비밀번호를 적어 주세요"); return; }
@@ -2321,7 +2351,7 @@ Object.assign(A,{
   aappr(){ return tcall("adminSetApproval",{on:!S.adm.approval},j=>{ S.adm=j; }); },
   aok(v){ return tcall("adminSetStatus",{id:v,status:"ok"},j=>{ S.adm=j; }); },
   ablock(v){ if(confirm(`${adminName(v)} 선생님의 사용을 중지할까요? 로그인과 반 관리가 막혀요.`)) return tcall("adminSetStatus",{id:v,status:"blocked"},j=>{ S.adm=j; }); },
-  areset(v){ if(confirm(`${adminName(v)} 선생님의 비밀번호를 임시 비밀번호로 바꿀까요? 지금 비밀번호는 더 쓸 수 없게 돼요.`)) return tcall("adminResetPw",{id:v},j=>{ S.atemp={name:j.name,loginId:j.loginId,pw:j.tempPassword}; }); },
+  areset(v){ if(confirm(`${adminName(v)} 선생님의 비밀번호를 임시 비밀번호로 바꿀까요? 지금 비밀번호는 더 쓸 수 없게 돼요.`)) return tcall("adminResetPw",{id:v},j=>{ S.atemp={name:j.name,loginId:j.loginId,pw:j.tempPassword}; const x=S.adm&&S.adm.teachers.find(t=>t.id===v); if(x) x.pwreq=false; }); },
   adel(v){ if(confirm(`${adminName(v)} 선생님을 삭제할까요? 이 선생님의 반과 학생 결과도 모두 지워지고 되돌릴 수 없어요.`)) return tcall("adminDeleteTeacher",{id:v},j=>{ S.adm=j; }); },
   atempclose(){ S.atemp=null; render(); },
   mylink(){
@@ -2446,7 +2476,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
   if(e.target.id==="nm"||e.target.id==="cc"||e.target.id==="pn") A.start(); else if(e.target.id==="pw") A.pw();
-  else if(e.target.id==="tpw") (S.tform==="signup"?A.tsignup:A.tlogin)(); else if(e.target.id==="tcn") A.tnew(); else if(e.target.id==="tnp") A.tpwsave();
+  else if(e.target.id==="tpw") (S.tform==="signup"?A.tsignup:A.tlogin)(); else if(e.target.id==="fid"||e.target.id==="fnm") A.tforgot(); else if(e.target.id==="tcn") A.tnew(); else if(e.target.id==="tnp") A.tpwsave();
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="nm") S.name=e.target.value;
