@@ -138,6 +138,14 @@ th{font-size:.9rem}
 .btn.warm:hover{background:#a2573b}
 .chip{background:#eef3ee;border-color:#9fbcae;color:var(--main-d)}
 .chip:hover{background:#dfeae2}
+/* 로그인한 학생용 메뉴 */
+.snav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 16px}
+.snav button{padding:13px 8px 11px;border-radius:14px;border:1.5px solid #9fbcae;background:#eef3ee;font:inherit;color:var(--main-d);cursor:pointer;text-align:center;line-height:1.35}
+.snav button:hover{background:#dfeae2}
+.snav button b{display:block;font-size:1.02rem}
+.snav button span{display:block;font-size:.82rem;color:var(--sub)}
+.snav button.on{background:var(--main);border-color:var(--main);color:#fff}
+.snav button.on span{color:#fff;opacity:.85}
 .linkbtn{color:var(--main-d);font-weight:700}
 .opt{border:1.5px solid #b9cfc3}
 .opt .n{border-color:#7fa694;color:var(--main-d);background:#f1f6f2}
@@ -646,9 +654,30 @@ function saveRecord(rec){
   store.set("ennea_records",list);
 }
 const isClass = r => r.mode!=="private";
+// 학생 로그인: 로그아웃을 누르기 전까지 이 기기에 남는다
+const meRec = () => { const id=store.get("ennea_me",null); return id ? records().find(r=>r.id===id && isClass(r))||null : null; };
 const classRecords = () => records().filter(isClass);
 const classList = () => [...new Set(classRecords().map(r=>r.cls||""))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
 const clsLabels = () => store.get("ennea_clslabels",{});
+// 선생님이 연 활동(선생님 유형 찾기·마음거리)을 반별로 기억해 두었다가 학생 메뉴에 쓴다
+const tabsOf = code => store.get("ennea_cvtabs",{})[code]||{};
+function setTabs(code,g,m){ const all=store.get("ennea_cvtabs",{}), o=all[code]||{}; if(!!o.g===!!g && !!o.m===!!m) return false; all[code]={g:!!g,m:!!m}; store.set("ennea_cvtabs",all); return true; }
+let menuAt=0;
+function refreshMenu(){
+  const me=meRec(); if(!ONLINE || !me || !isCode(me.cls||"") || Date.now()-menuAt<30000) return;
+  menuAt=Date.now();
+  api("classmates",{code:me.cls}).then(j=>{ if(setTabs(me.cls,j.guessTab,j.mindTab) && (S.view==="home"||S.view==="result")) render(); },()=>{});
+}
+function studentNav(cur){
+  const me=meRec(); if(!me || S.from) return "";
+  if(S.view==="result" && (!S.rec || S.rec.id!==me.id)) return "";
+  if(S.view==="classview" && (cvIsTeacher() || S.vcls!==(me.cls||""))) return "";
+  const f = ONLINE&&isCode(me.cls||"") ? tabsOf(me.cls) : {};
+  const items=[["result","내 유형","내 검사 결과 보기"],["friends","친구들 유형","우리 반 친구들 보기"]];
+  if(f.g) items.push(["guess","선생님 유형 찾기","선생님은 어떤 유형일까?"]);
+  if(f.m) items.push(["mind","마음거리 검사","친구들과 마음의 거리"]);
+  return `<nav class="snav noprint">${items.map(([v,l,d])=>`<button class="${cur===v?"on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join("")}</nav>`;
+}
 const clsName = c => { const l=clsLabels()[c]; return l ? l.n : c ? c.replace(/^(\d+)-(\d+)$/,"$1학년 $2반") : "반 미지정"; };
 const teacherList = () => ONLINE ? S.tlist : classRecords().filter(r=>S.tcls==="*"||(r.cls||"")===S.tcls);
 function sget(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
@@ -680,7 +709,7 @@ function fresh(){ return {view:"home",name:"",feel:{k:null,s:null,r:null},ans:Ar
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $app = document.getElementById("app");
-function go(view){ if(view==="home"){ S.rec=null; S.from=null; } S.view=view; saveProgress(); render(); window.scrollTo(0,0); }
+function go(view){ if(view==="home"){ S.rec=null; S.from=null; } S.view=view; saveProgress(); render(); window.scrollTo(0,0); if(view==="home"||view==="result") refreshMenu(); }
 function saveProgress(){
   if(["feel","feel2","calm","quiz","deep"].includes(S.view))
     store.set("ennea_progress",{view:S.view,name:S.name,mode:S.mode,cls:S.cls,aud:S.aud,reuseId:S.reuseId,pin:S.pin,forTeacher:S.forTeacher,feel:S.feel,ans:S.ans,qi:S.qi,deep:S.deep,di:S.di});
@@ -697,7 +726,7 @@ const V = {};
 V.home = () => {
   const prog = store.get("ennea_progress",null);
   const mine = records().filter(r=>r.mode==="private").slice(-5).reverse();
-  const lastId = sget("ennea_last"), last = lastId && records().find(r=>r.id===lastId && isClass(r));
+  const me = meRec();
   const classes = classList();
   const [gr,bn] = (/^\d+-\d+$/.test(S.cls)?S.cls:"5-1").split("-").map(Number);
   const pick = "border-color:var(--main);background:#edf2ed";
@@ -739,6 +768,12 @@ ${S.mode==="class"?`
     <h1>나를 알아가는<br class="mo"> 에니어그램 여행</h1>
     <p class="lead">아홉 가지 성격 유형으로<br class="mo"> 나의 마음을 살펴봅니다.<br>결과보다, 호기심을 가지고<br>내 마음을 들여다보는<br class="mo"> 과정이 더 소중합니다.</p>
   </header>
+  ${me?`<div class="card">
+    <div class="row between"><div><b>${esc(me.name)}</b> 님으로 로그인되어 있어요 <span class="sub">(${esc(clsName(me.cls||""))})</span></div>
+      <button class="btn ghost small" data-act="sout">로그아웃</button></div>
+    ${studentNav("")}
+    <p class="sub" style="margin-bottom:0">로그아웃을 누르기 전까지 로그인이 유지돼요. 여럿이 함께 쓰는 기기라면 다 쓴 뒤에 로그아웃을 눌러 주세요.</p>
+  </div>`:""}
   <div class="card">
     <h2 style="margin-top:0">어떻게 검사할까요?</h2>
     <div class="grid2">
@@ -749,7 +784,6 @@ ${S.mode==="class"?`
     </div>
     ${form}
     ${prog && prog.name ? `<p></p><button class="btn warm wide" data-act="resume">'${esc(prog.name)}' 하던 검사 이어서 하기</button>`:""}
-    ${last ? `<p></p><button class="btn ghost wide" data-act="openrec" data-v="${esc(last.id)}">방금 한 내 결과 다시 보기 (${esc(last.name)})</button>`:""}
   </div>
   <div class="card">
     <h2 style="margin-top:0">이렇게 진행해요</h2>
@@ -926,7 +960,7 @@ V.result = () => {
         <span style="display:block;height:8px;background:#ebe5da;border-radius:99px;margin:7px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(c.total[t]/maxT*100)}%;background:${TYPES[t].color};border-radius:99px"></i></span>
         <span class="sub" style="font-weight:400;font-size:.85rem">${why(t)}</span></span></button>`; };
   return `
-  ${readonly?"":stepsBar(4)}
+  ${readonly?"":(studentNav("result")||stepsBar(4))}
   <div class="hero" style="background:linear-gradient(135deg,${TYPES[fin].color},${TYPES[fin].color}cc)">
     <div class="sub">${esc(r.name)}${ka(" 친구의"," 님의")} 에니어그램</div>
     <div class="big-emoji">${TYPES[fin].e}</div>
@@ -1019,7 +1053,7 @@ V.result = () => {
     </div>
     <p></p>
     ${readonly?`<button class="btn ghost wide" data-act="goto" data-v="${S.from}">◀ 돌아가기</button>`
-             :`<button class="btn ghost wide" data-act="restart">${ka("처음으로 (다른 친구가 검사하기)","처음으로")}</button>${isClass(r)?"":`<p></p><button class="btn danger wide" data-act="delmine" data-v="${esc(r.id)}">이 기기에서 내 결과 지우기</button>`}`}
+             :`<button class="btn ghost wide" data-act="restart">처음으로</button>${isClass(r)?((meRec()||{}).id===r.id?`<p></p><button class="btn ghost wide" data-act="sout">로그아웃 (다른 친구가 검사하기)</button>`:""):`<p></p><button class="btn danger wide" data-act="delmine" data-v="${esc(r.id)}">이 기기에서 내 결과 지우기</button>`}`}
   </div>`;
 };
 function hbar(label,v,max,color){ return `<div class="hbar"><span>${label}</span><span class="track"><i style="width:${(v/max*100).toFixed(0)}%;background:${color}"></i></span><b>${v}</b></div>`; }
@@ -1068,9 +1102,9 @@ function backBtn(){ return S.rec?`<button class="btn ghost small noprint" data-a
 V.classview = () => {
   if(S.cvOnline && S.cvTab==="guess") return guessPage();
   if(S.cvOnline && S.cvTab==="mind") return mindPage();
-  const cls=S.vcls;
-  const items = S.cvOnline ? (S.cvList||[]).map(x=>({name:x.name,t:x.t,me:!S.from&&S.rec&&S.rec.name===x.name&&S.rec.cls===cls}))
-    : classRecords().filter(r=>(r.cls||"")===cls).map(r=>({name:r.name,t:r.chosen||calc(r).top,me:!S.from&&S.rec&&S.rec.id===r.id}));
+  const cls=S.vcls, mine=cvMe();
+  const items = S.cvOnline ? (S.cvList||[]).map(x=>({name:x.name,t:x.t,me:!!mine&&mine.name===x.name}))
+    : classRecords().filter(r=>(r.cls||"")===cls).map(r=>({name:r.name,t:r.chosen||calc(r).top,me:!!mine&&mine.id===r.id}));
   items.sort((a,b)=>byNo(a.name,b.name));
   const group={}; items.forEach(x=>(group[x.t]=group[x.t]||[]).push(x));
   const back = S.cvFrom==="teacher"?["teacher","◀ 선생님 모드로"]:S.cvFrom==="result"?["result","◀ 결과로"]:["home","◀ 처음으로"];
@@ -1301,6 +1335,7 @@ async function applyPendType(){
 
 /* ---------- 우리 반 탭: 선생님은 어떤 유형일까? ---------- */
 function cvTabs(){
+  const nav=studentNav(S.cvOnline?(S.cvTab||"friends"):"friends"); if(nav) return nav;
   if(!S.cvOnline) return "";
   const T=cvIsTeacher(), tabs=[["friends","친구들 유형"]];
   if(T||S.cvGuessTab) tabs.push(["guess","선생님은 어떤 유형일까?"]);
@@ -1310,7 +1345,7 @@ function cvTabs(){
   return `<div class="steps noprint" style="margin:10px 0 16px">${tabs.map(([v,l])=>`<span class="${cur===v?"on":""}" data-act="cvtab" data-v="${v}" style="cursor:pointer;font-size:.95rem">${l}</span>`).join("")}</div>`;
 }
 const cvIsTeacher = () => !!(S.tok && S.tcls===S.vcls);
-const cvMe = () => !cvIsTeacher() && S.rec && !S.from && isClass(S.rec) && S.rec.cls===S.vcls ? S.rec : null;
+const cvMe = () => { if(cvIsTeacher()) return null; const r = S.rec && !S.from && isClass(S.rec) ? S.rec : meRec(); return r && r.cls===S.vcls ? r : null; };
 function loadGuess(){
   S.gv=null; S.gvErr="";
   const me=cvMe();
@@ -1333,13 +1368,13 @@ function studentGuess(g, me){
   let s=`<h2>선생님은 어떤 유형일까?</h2>
     <p>내 검사를 하고 친구들의 유형도 살펴봤다면, 이번에는 우리 선생님을 떠올려 보세요.<br>선생님은 아홉 가지 가운데 어떤 유형에 가까울까요?</p>`;
   if(!g.open && !g.revealed && !g.mine) return s+`<div class="note">선생님이 아직 이 활동을 열지 않았어요.</div>`;
-  if(g.open && !me) s+=`<div class="note">참여하려면 내 검사 결과를 먼저 열어야 해요. 첫 화면에서 '반에서 검사하기'를 누르고 <b>같은 반 코드, 이름, 비밀번호</b>로 들어온 뒤 '우리 반 친구들 보기'를 눌러 주세요.</div>`;
+  if(g.open && !me) s+=`<div class="note">참여하려면 먼저 로그인해야 해요. 첫 화면에서 '반에서 검사하기'를 누르고 <b>같은 반 코드, 이름, 비밀번호</b>로 한 번 들어오면, 로그아웃하기 전까지는 다시 로그인하지 않아도 돼요.</div>`;
   if(g.mine && !editing) s+=`<div class="box good"><b>내가 낸 생각</b><br><span style="font-size:1.1rem;font-weight:700">${g.mine.type}번 ${TYPES_K[g.mine.type].nick}</span><br>${esc(g.mine.why)}
       ${g.open&&me?`<div style="margin-top:10px"><button class="btn ghost small" data-act="gedit">고치기</button></div>`:""}</div>`;
   if(editing) s+=`
     <div class="qstem q2">선생님은 어떤 유형에 가까울까요?</div>
     <div class="row">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="chip ${S.gpick===t?"sel":""}" style="${S.gpick===t?`background:${TYPES_K[t].color}`:""}" data-act="gpick" data-v="${t}">${TYPES_K[t].e} ${t}번 ${TYPES_K[t].nick}</button>`).join("")}</div>
-    <p class="sub">유형이 잘 떠오르지 않으면 '친구들 유형' 탭에서 유형 설명을 다시 읽어 보세요.</p>
+    <p class="sub">유형이 잘 떠오르지 않으면 '친구들 유형'에서 유형 설명을 다시 읽어 보세요.</p>
     <div class="qstem q2">그렇게 생각한 까닭은 무엇인가요?</div>
     <textarea id="gwhy" rows="3" maxlength="200" placeholder="예: 선생님이 우리 이야기를 끝까지 들어 주실 때 그렇게 느꼈어요.">${esc(S.gtext||"")}</textarea>
     <div class="note"><b>쓰기 전에</b><br>선생님의 좋은 점을 찾아서, '선생님이 ○○ 하실 때 그렇게 느꼈어요'처럼 써 주세요.<br>
@@ -1396,7 +1431,7 @@ function studentMind(mv){
   let s=`<h2>마음거리 검사${mv.round>1?` <span class="tag">${mv.round}회차</span>`:""}</h2>
     <p>우리 반 친구들과 나 사이의 <b>마음의 거리</b>를 알려 주세요.<br>지금 느끼는 그대로 고르면 돼요. 정답은 없어요.</p>
     <div class="calm"><b>이 검사는 선생님만 볼 수 있어요.</b><br>내가 고른 것은 친구들에게 보이지 않아요. 선생님이 우리 반 친구들이 더 잘 지내도록 돕는 데에만 써요.</div>`;
-  if(mv.noMe) return s+`<div class="note">참여하려면 내 검사 결과를 먼저 열어야 해요. 첫 화면에서 '반에서 검사하기'를 누르고 <b>같은 반 코드, 이름, 비밀번호</b>로 들어온 뒤 '우리 반 친구들 보기'를 눌러 주세요.</div>`;
+  if(mv.noMe) return s+`<div class="note">참여하려면 먼저 로그인해야 해요. 첫 화면에서 '반에서 검사하기'를 누르고 <b>같은 반 코드, 이름, 비밀번호</b>로 한 번 들어오면, 로그아웃하기 전까지는 다시 로그인하지 않아도 돼요.</div>`;
   if(!mv.names.length) return s+`<div class="note">아직 에니어그램 검사를 마친 친구가 없어요. 친구들이 검사를 마치면 여기에 이름이 나와요.</div>`;
   const vals=mv.names.map(n=>S.md[n]||{d:2,w:0,why:""});
   const cnt=d=>vals.filter(v=>v.d===d).length, wants=vals.filter(v=>v.w).length;
@@ -1933,7 +1968,7 @@ const A = {
       else {
         S.cvList=null; S.cvMsg="불러오는 중이에요…";
         api("classmates",{code:S.vcls}).then(
-          j=>{ S.cvList=j.list.map(x=>({name:x.name,t:x.type})); S.cvMsg=j.share?"":"선생님이 아직 '반 친구들끼리 유형 보기'를 열지 않았어요."; S.cvTeacher=j.teacher||null; S.cvGuessTab=!!j.guessTab; S.cvMindTab=!!j.mindTab; },
+          j=>{ S.cvList=j.list.map(x=>({name:x.name,t:x.type})); S.cvMsg=j.share?"":"선생님이 아직 '반 친구들끼리 유형 보기'를 열지 않았어요."; S.cvTeacher=j.teacher||null; S.cvGuessTab=!!j.guessTab; S.cvMindTab=!!j.mindTab; setTabs(S.vcls,j.guessTab,j.mindTab); },
           e=>{ S.cvMsg=e.message; }
         ).then(()=>{ if(S.view==="classview") render(); });
       }
@@ -1946,7 +1981,7 @@ const A = {
   viewprev(){
     const r=S.found; if(!r) return;
     if(isOnlineCls(r)){ r.synced=true; r.pin=S.pin||""; }
-    saveRecord(r); sset("ennea_last",r.id); S.found=null; S.rec=r; S.show=0; S.from=null; go("result");
+    saveRecord(r); store.set("ennea_me",r.id); S.found=null; S.rec=r; S.show=0; S.from=null; go("result");
   },
   retake(){ if(!S.found) return; S.retake=true; return A.start(); },
   pause(){ saveProgress(); go("home"); toast("저장했어요. 첫 화면의 '하던 검사 이어서 하기'로 계속할 수 있어요"); },
@@ -1972,7 +2007,14 @@ const A = {
   friend(){ go("friend"); },
   pickfriend(v){ S.friend=+v; render(); },
   openrec(v){ const r=records().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.from=null; go("result"); } },
-  restart(){ sset("ennea_last",null); Object.assign(S,fresh()); go("home"); },
+  restart(){ Object.assign(S,fresh()); go("home"); },
+  snav(v){
+    const me=meRec(); if(!me) return;
+    if(v==="result") return A.openrec(me.id);
+    if(S.view!=="classview" || S.vcls!==(me.cls||"")) A.classview(me.cls||"");
+    return A.cvtab(v);
+  },
+  sout(){ menuAt=0; store.del("ennea_me"); Object.assign(S,fresh()); go("home"); toast("로그아웃했어요"); },
   print(){ window.print(); },
   png(){ savePNG(S.rec); },
   code(){
@@ -1983,13 +2025,14 @@ const A = {
   },
   teacher(){
     if(ONLINE && !S.tok){
-      let s=null; try{ s=JSON.parse(sget("ennea_tok")||"null"); }catch(e){}
+      const s=store.get("ennea_tok",null);
       if(s && s.tok){ S.tok=s.tok; S.tname=s.name; S.teacher=true; S.tcls=""; S.tlist=[]; go("teacher"); return tcall("listClasses",{},j=>{ S.tclasses=j.classes; S.tadmin=!!j.admin; S.ttype=+j.ttype||0; S.tshow=!!j.tshow; }).then(applyPendType); }
     }
+    if(!ONLINE && store.get("ennea_tlocal",false)) S.teacher=true;
     go("teacher");
   },
-  pw(){ if(document.getElementById("pw").value===TEACHER_PW){ S.teacher=true; render(); applyPendType(); } else toast("비밀번호가 달라요"); },
-  tout(){ S.teacher=false; S.tok=null; S.tclasses=[]; S.tlist=[]; sset("ennea_tok",null); S.from=null; S.rec=null; go("home"); },
+  pw(){ if(document.getElementById("pw").value===TEACHER_PW){ S.teacher=true; store.set("ennea_tlocal",true); render(); applyPendType(); } else toast("비밀번호가 달라요"); },
+  tout(){ S.teacher=false; S.tok=null; S.tclasses=[]; S.tlist=[]; store.del("ennea_tok"); store.del("ennea_tlocal"); S.from=null; S.rec=null; go("home"); },
   trec(v){ const r=teacherList().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.from="teacher"; go("result"); } },
   tdel(v){
     if(!confirm("이 학생의 결과를 삭제할까요?")) return;
@@ -2046,10 +2089,10 @@ function pushSoon(rec){ if(!isOnlineCls(rec)) return; clearTimeout(pushTimer); p
 async function tcall(action, data, onOk){
   toast("잠시만요…");
   try{ onOk(await api(action,{token:S.tok,...data})); }
-  catch(e){ toast(e.message); if(/로그인/.test(e.message)){ S.tok=null; sset("ennea_tok",null); } }
+  catch(e){ toast(e.message); if(/로그인/.test(e.message)){ S.tok=null; store.del("ennea_tok"); } }
   if(S.view==="teacher"||S.view==="admin"||S.view==="guide"||S.view==="classview") render();
 }
-function tSession(j){ S.tok=j.token; S.tname=j.name; S.tclasses=j.classes||[]; S.tadmin=!!j.admin; S.ttype=+j.ttype||0; S.tshow=!!j.tshow; S.tnote=""; S.teacher=true; S.tcls=""; S.tlist=[]; sset("ennea_tok",JSON.stringify({tok:j.token,name:j.name})); }
+function tSession(j){ S.tok=j.token; S.tname=j.name; S.tclasses=j.classes||[]; S.tadmin=!!j.admin; S.ttype=+j.ttype||0; S.tshow=!!j.tshow; S.tnote=""; S.teacher=true; S.tcls=""; S.tlist=[]; store.set("ennea_tok",{tok:j.token,name:j.name}); }
 const adminName = id => { const t=S.adm&&S.adm.teachers.find(x=>x.id===id); return t?t.name:""; };
 Object.assign(A,{
   aud(v){ S.aud=v; render(); },
@@ -2079,7 +2122,7 @@ Object.assign(A,{
   tpwsave(){
     const password=document.getElementById("tnp").value;
     if(password.length<6){ toast("비밀번호는 6자 이상으로 만들어 주세요"); return; }
-    return tcall("changePw",{password},()=>{ S.tpwform=false; setTimeout(()=>toast("비밀번호를 바꿨어요"),50); });
+    return tcall("changePw",{password},j=>{ if(j.token){ S.tok=j.token; store.set("ennea_tok",{tok:j.token,name:S.tname}); } S.tpwform=false; setTimeout(()=>toast("비밀번호를 바꿨어요"),50); });
   },
   admin(){ S.atemp=null; if(S.view!=="admin"){ S.adm=null; go("admin"); } return tcall("adminOverview",{},j=>{ S.adm=j; }); },
   aappr(){ return tcall("adminSetApproval",{on:!S.adm.approval},j=>{ S.adm=j; }); },
@@ -2199,7 +2242,7 @@ function finish(){
   const rec={id:S.reuseId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:S.name,date:new Date().toISOString().slice(0,10),
     ans:S.ans.slice(),feel:{...S.feel},deep:S.deep.slice(),chosen:0,pledge:"",mode:S.mode||"private",cls:S.mode==="class"?S.cls:"",aud:S.mode==="private"?S.aud:"kid"};
   if(rec.mode==="class" && S.pin) rec.pin=S.pin;
-  saveRecord(rec); sset("ennea_last",rec.mode==="class"?rec.id:null); store.del("ennea_progress"); S.rec=rec; S.show=0; S.from=null; go("result"); pushResult(rec);
+  saveRecord(rec); if(rec.mode==="class") store.set("ennea_me",rec.id); store.del("ennea_progress"); S.rec=rec; S.show=0; S.from=null; go("result"); pushResult(rec);
 }
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
@@ -2330,6 +2373,7 @@ function wrap(g,text,x,y,maxW,lh){
   saveRecord(r); S.rec=r; S.show=0; S.from=null; S.view="result";
 })();
 render();
+refreshMenu();
 </script>
 </body>
 </html>
