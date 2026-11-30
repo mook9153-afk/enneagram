@@ -787,7 +787,7 @@ function instCard(r, readonly, t){
     ${adult?subtypeBox(t,dom):""}`;
   if(readonly) return `<div class="card"><h2 style="margin-top:0">${k("마음이 먼저 가는 곳","본능적 변형(하위유형)")}</h2>${result}${adult?"":subtypeBox(t,dom,`${t}번 아이의 세 가지 하위유형 (선생님용)`)}</div>`;
   return `<div class="card noprint">
-    <h2 style="margin-top:0">${k("마음이 먼저 가는 곳 — 같은 유형인데 왜 달라 보일까?","본능적 변형(하위유형) 알아보기")}</h2>
+    <h2 style="margin-top:0">② ${k("마음이 먼저 가는 곳 — 같은 유형인데 왜 달라 보일까?","본능적 변형(하위유형)")} ${doneTag(!!run)}</h2>
     <p>${k("사람은 마음이 먼저 가는 곳이 세 가지 있어요. 여섯 가지 질문으로 내 마음이 어디에 먼저 가는지 알아봐요. 2분쯤 걸려요.","같은 유형이어도 우세한 본능(자기보존·사회적·일대일)에 따라 모습이 달라집니다. 여섯 가지 질문으로 나의 우세한 본능을 살펴보고, 내 유형의 하위유형 설명을 읽어 보세요. 2분쯤 걸립니다.")}</p>
     ${result}
     <button class="btn" style="margin-top:10px" data-act="inststart">${run?k("다시 해 보기","다시 해 보기"):k("질문 시작하기","질문 시작하기")}</button>
@@ -812,15 +812,25 @@ function cmpSummary(r, readonly){
       ${i===0?arrowHint(r,run,readonly):""}
     </div>`; }).join("");
 }
+const doneTag = b => b ? `<span class="tag" style="background:#dcecdf;color:#1f4a3a">✓ 했어요</span>` : `<span class="tag" style="background:#fdecd6;color:#b5651d">아직 안 했어요</span>`;
+// 결과 화면에 넣는 작은 안내 칸: 두 활동을 한곳(내 유형 더 알아보기)으로 모았다
+function moreTeaser(r){
+  const a=(r.cmp||[]).length>0, b=!!r.inst;
+  return `<div class="card noprint">
+    <h2 style="margin-top:0">내 유형 더 알아보기</h2>
+    <p>${ka("기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 봐요.","기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 보세요.")}</p>
+    <ul class="clean"><li><b>① 비교 질문</b> ${doneTag(a)} — ${ka("헷갈리는 유형들 가운데 어느 쪽이 더 나 같은지 살펴봐요.","헷갈리는 유형들 가운데 어느 쪽이 더 나와 가까운지 살펴봅니다.")}</li>
+      <li><b>② ${ka("마음이 먼저 가는 곳","본능적 변형(하위유형)")}</b> ${doneTag(b)} — ${ka("같은 유형인데 왜 달라 보이는지 알아봐요.","같은 유형 안에서 나는 어떤 모습인지 살펴봅니다.")}</li></ul>
+    <button class="btn" data-act="more">${a&&b?ka("결과 다시 보기 · 다시 해 보기","결과 다시 보기 · 다시 해 보기"):"내 유형 더 알아보기"}</button>
+  </div>`;
+}
 function cmpCard(r, readonly){
   if(!cmpCan(r)) return "";
   const has=(r.cmp||[]).length;
   if(readonly) return has?`<div class="card"><h2 style="margin-top:0">비교 질문 결과</h2>${cmpSummary(r,true)}</div>`:"";
   return `<div class="card noprint">
-    <h2 style="margin-top:0">나를 더 알아보기 — 비교 질문</h2>
+    <h2 style="margin-top:0">① 비교 질문 ${doneTag(has)}</h2>
     <p>${ka("추천 순위가 높게 나온 유형들만 놓고, 일곱 가지 상황에서 어느 쪽이 더 '나 같은지' 한 번 더 골라 봐요. 마지막에는 아주 힘들었던 날과 아주 편안했던 날의 내 모습도 떠올려 봐요. 4분쯤 걸려요.","추천 순위가 높게 나온 유형들만 놓고, 일곱 가지 상황에서 어느 쪽이 더 '나 같은지' 한 번 더 골라 봅니다. 마지막에는 몹시 지쳤을 때와 편안했을 때의 내 모습도 떠올려 봅니다. 4분쯤 걸립니다.")}</p>
-    ${selfWord()}
-    <div class="calm">${ka(JOURNEY,JOURNEY_A)}</div>
     ${cmpSummary(r,false)}
     <button class="btn" style="margin-top:10px" data-act="cmpstart">${has?"비교 질문 다시 해 보기":"비교 질문 시작하기"}</button>
     ${has?`<p class="sub" style="margin-bottom:0">${ka("날마다 마음이 조금씩 달라요. 다른 날 다시 해 보고 비교해 보면 나를 더 잘 알 수 있어요.","날마다 마음이 조금씩 다릅니다. 다른 날 다시 해 보고 비교하면 나를 더 잘 알 수 있습니다.")}</p>`:""}
@@ -1058,17 +1068,17 @@ function refreshMenu(){
 }
 function studentNav(cur){
   const me=meRec(); if(!me || S.from) return "";
-  if(S.view==="result" && (!S.rec || S.rec.id!==me.id)) return "";
+  if(["result","more"].includes(S.view) && (!S.rec || S.rec.id!==me.id)) return "";
   if(S.view==="classview" && (cvIsTeacher() || S.vcls!==(me.cls||""))) return "";
   const f = ONLINE&&isCode(me.cls||"") ? tabsOf(me.cls) : {};
   const dn=doneOf(me.id), st=b=>b?"done":"todo";
   const items=[["result","내 유형","내 검사 결과 보기","done"],["friends","친구들 유형","우리 반 친구들 보기","plain"]];
   if(f.g) items.push(["guess","선생님 유형 찾기","선생님은 어떤 유형일까?",st(dn.g)]);
   if(f.m) items.push(["mind","마음거리 검사","친구들과 마음의 거리",st(dn.m)]);
-  if(cmpCan(me)) items.push(["cmp","비교 질문","나를 더 알아보기",st((me.cmp||[]).length)]);
-  items.push(["inst","마음이 가는 곳","같은 유형, 다른 모습",st(me.inst)]);
+  const nMore=((me.cmp||[]).length?1:0)+(me.inst?1:0);
+  items.push(["more","내 유형 더 알아보기","비교 질문 · 마음이 가는 곳",st(nMore===2)]);
   const tag={done:"✓ 했어요",todo:"아직 안 했어요",plain:"보기"};
-  return `<nav class="snav noprint">${items.map(([v,l,d,c])=>`<button class="${c}${cur===v?" on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span><em>${tag[c]}</em></button>`).join("")}</nav>
+  return `<nav class="snav noprint">${items.map(([v,l,d,c])=>`<button class="${c}${cur===v?" on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span><em>${v==="more"&&nMore===1?"2개 중 1개 했어요":tag[c]}</em></button>`).join("")}</nav>
     <p class="snavkey noprint"><i style="background:#dcecdf;border-color:#4f8a70;margin-left:0"></i>이미 한 것<i style="background:#fdecd6;border-color:#d9963f"></i>아직 하지 않은 것<i style="background:#fffdf9;border-color:#cfc6b8"></i>보기만 하는 것</p>`;
 }
 const clsName = c => { const l=clsLabels()[c]; return l ? l.n : c ? c.replace(/^(\d+)-(\d+)$/,"$1학년 $2반") : "반 미지정"; };
@@ -1342,12 +1352,29 @@ function typeDetail(t, c){
     <div class="box friend"><b>${ka("친구들과 잘 지내는 팁","관계를 위한 팁")}</b><br>${T.tip}</div>`;
 }
 
+V.more = () => {
+  const r=S.rec; if(!r || S.from) return V.home();
+  const fin=r.chosen||calc(r).top;
+  return `
+  ${studentNav("more")}
+  <div class="card">
+    <div class="row between"><h1 style="margin:0">내 유형 더 알아보기</h1><button class="btn ghost small noprint" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <p class="lead2">${ka(`기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 봐요. ${esc(r.name)} 친구가 지금 고른(또는 추천 1순위인) 유형은 <span class="pt">${fin}번 ${TYPES[fin].nick}</span>이에요.`,`기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 보세요. 지금 고른(또는 추천 1순위인) 유형은 <span class="pt">${fin}번 ${TYPES[fin].nick}</span>입니다.`)}</p>
+    <p class="bigword">${SELF_WORD}</p>
+    <p class="lead2">${ka(JOURNEY,JOURNEY_A).replace("나를 알아가는 여정을 즐겨 보세요.",`<span class="hl">나를 알아가는 여정을 즐겨 보세요.</span>`)}</p>
+    <p class="lead2" style="margin-bottom:0">${ka("활동은 두 가지예요. <b>① 비교 질문</b>으로 헷갈리는 유형을 살펴보고, <b>② 마음이 먼저 가는 곳</b>으로 같은 유형 안에서 나는 어떤 모습인지 알아봐요. 순서대로 해도 되고, 하나씩 다른 날에 해도 돼요.","활동은 두 가지입니다. <b>① 비교 질문</b>으로 헷갈리는 유형을 살펴보고, <b>② 본능적 변형</b>으로 같은 유형 안에서 나는 어떤 모습인지 알아봅니다.")}</p>
+  </div>
+  <div id="cmpcard">${cmpCard(r,false)}</div>
+  <div id="instcard">${instCard(r,false,fin)}</div>
+  <p class="center noprint"><button class="btn ghost" data-act="goto" data-v="result">◀ 내 결과로</button></p>`;
+};
+
 V.inst = () => {
   const x=S.inst, r=S.rec; if(!x||!r) return V.home();
   const Q=AUD==="adult"?INST_QA:INST_Q;
   if(x.i<0) return `
   <div class="card">
-    <div class="row between"><h1 style="margin:0">${ka("마음이 먼저 가는 곳","본능적 변형 알아보기")}</h1><button class="btn ghost small" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <div class="row between"><h1 style="margin:0">${ka("마음이 먼저 가는 곳","본능적 변형 알아보기")}</h1><button class="btn ghost small" data-act="goto" data-v="more">◀ 더 알아보기로</button></div>
     <p>${ka("같은 유형인 친구끼리도 꽤 다르게 보일 때가 있어요. 사람마다 <b>마음이 먼저 가는 곳</b>이 다르기 때문이에요. 여섯 가지 질문에서 평소의 나와 가장 비슷한 것을 골라요.","같은 유형이어도 우세한 본능에 따라 모습이 달라집니다. 여섯 가지 질문에서 평소의 나와 가장 가까운 것을 골라 주세요.")}</p>
     ${selfWord()}
     <div class="note">${ka("좋은 답, 나쁜 답은 없어요. 세 가지 마음은 누구에게나 다 있어요.","옳고 그른 답은 없습니다. 세 본능은 누구에게나 모두 있습니다.")}</div>
@@ -1356,7 +1383,7 @@ V.inst = () => {
   const q=Q[x.i], cur=x.p[x.i];
   return `
   <div class="card">
-    <div class="row between sub"><span>${ka("마음이 가는 곳","본능 질문")} ${x.i+1} / ${Q.length}</span><button class="linkbtn" data-act="goto" data-v="result">그만하고 내 결과로</button></div>
+    <div class="row between sub"><span>${ka("마음이 가는 곳","본능 질문")} ${x.i+1} / ${Q.length}</span><button class="linkbtn" data-act="goto" data-v="more">그만하고 돌아가기</button></div>
     <div class="bar"><i style="width:${(x.i/Q.length*100)}%"></i></div>
     <div class="qstem">${q.q}</div>
     ${x.o[x.i].map((v,n)=>`<button class="opt ${cur===v?"sel":""}" data-act="instpick" data-v="${v}"><span class="n">${n+1}</span><span>${q.o[v-1]}</span></button>`).join("")}
@@ -1373,7 +1400,7 @@ V.cmp = () => {
   const x=S.cmp, r=S.rec; if(!x||!r) return V.home();
   if(x.i<0) return `
   <div class="card">
-    <div class="row between"><h1 style="margin:0">비교 질문</h1><button class="btn ghost small" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <div class="row between"><h1 style="margin:0">비교 질문</h1><button class="btn ghost small" data-act="goto" data-v="more">◀ 더 알아보기로</button></div>
     <p class="lead2">검사에서 ${esc(r.name)}${ka(" 친구와"," 님과")} 가깝게 나온 유형은 <span class="pt">${x.c.map(t=>`${t}번 ${TYPES[t].nick}`).join(", ")}</span>${ka("이에요","입니다")}.</p>
     <p class="bigword">${SELF_WORD}</p>
     <p class="lead2">${ka(JOURNEY,JOURNEY_A).replace("나를 알아가는 여정을 즐겨 보세요.",`<span class="hl">나를 알아가는 여정을 즐겨 보세요.</span>`)}</p>
@@ -1388,7 +1415,7 @@ V.cmp = () => {
   const text = t => arrow ? (x.i===NQ ? (AUD==="adult"?LOW_A:LOW_KP)[t] : (AUD==="adult"?HIGH_A:HIGH_KP)[t]) : q.o[t-1];
   return `
   <div class="card">
-    <div class="row between sub"><span>비교 질문 ${x.i+1} / ${N}</span><button class="linkbtn" data-act="goto" data-v="result">그만하고 내 결과로</button></div>
+    <div class="row between sub"><span>비교 질문 ${x.i+1} / ${N}</span><button class="linkbtn" data-act="goto" data-v="more">그만하고 돌아가기</button></div>
     <div class="bar"><i style="width:${(x.i/N*100)}%"></i></div>
     <div class="qstem">${q.q}</div>
     <p class="sub">${arrow?ka("이번에는 아홉 가지 모습이 모두 나와요. 그날의 나와 가장 비슷한 것 하나를 골라요.","이번에는 아홉 가지 모습이 모두 나옵니다. 그때의 나와 가장 가까운 것 하나를 골라 주세요.")
@@ -1498,8 +1525,7 @@ V.result = () => {
     </details>
   </div>
 
-  <div id="cmpcard">${cmpCard(r,readonly)}</div>
-  <div id="instcard">${instCard(r,readonly,show)}</div>
+  ${readonly?`${cmpCard(r,true)}${instCard(r,true,show)}`:moreTeaser(r)}
 
   <div class="card noprint">
     <h2 style="margin-top:0">${ka("친구들도 알아봐요","다른 사람도 이해해 봐요")}</h2>
@@ -2460,6 +2486,7 @@ function saveView(){
   else {
     const me=meRec();
     if(me && S.view==="result" && S.rec && S.rec.id===me.id && !S.from) v={who:"s",view:"result"};
+    else if(me && ["more","cmp","inst"].includes(S.view) && S.rec && S.rec.id===me.id) v={who:"s",view:"more"};
     else if(me && S.view==="classview" && S.vcls===(me.cls||"") && S.cvFrom!=="teacher") v={who:"s",view:"classview",tab:S.cvTab};
   }
   if(v) sset("ennea_view",JSON.stringify(v));   // 그 밖의 화면(유형 설명 등)에서는 바로 앞 화면을 기억해 둔다
@@ -2494,6 +2521,7 @@ async function restoreSession(sv){
     const me=meRec();
     if(me && sv && sv.who==="s"){
       if(sv.view==="result") A.openrec(me.id);
+      else if(sv.view==="more"){ A.openrec(me.id); A.more(); }
       else if(sv.view==="classview"){ A.classview(me.cls||""); if(sv.tab==="guess"||sv.tab==="mind") A.cvtab(sv.tab); }
     }
   } finally { restoring=false; saveView(); }
@@ -2581,7 +2609,7 @@ const A = {
   deep(v){ const i=S.di; S.deep[i]=+v; saveProgress(); render(); setTimeout(()=>{ if(S.view==="deep" && S.di===i && i<3) A.dnext(); },260); },
   dnext(){ if(!S.deep[S.di]) return; if(S.di<3){ S.di++; saveProgress(); render(); window.scrollTo(0,0); } else finish(); },
   dprev(){ if(S.di>0){ S.di--; render(); } else { S.qi=59; go("quiz"); } },
-  show(v){ S.show=+v; render(); const d=document.getElementById("tdetail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
+  show(v){ S.show=+v; if(S.view!=="result") S.view="result"; render(); const d=document.getElementById("tdetail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
   choose(v){ S.rec.chosen=+v; S.show=+v; saveRecord(S.rec); pushSoon(S.rec); render(); window.scrollTo(0,0); toast("나의 유형으로 골랐어요. 언제든 다시 고를 수 있어요"); },
   types(){ S.openType=0; go("types"); },
   opentype(v){ S.openType=+v; render(); const d=document.getElementById("detail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
@@ -2592,12 +2620,14 @@ const A = {
   snav(v){
     const me=meRec(); if(!me) return;
     if(v==="result") return A.openrec(me.id);
+    if(v==="more"){ A.openrec(me.id); return A.more(); }
     if(v==="cmp"){ A.openrec(me.id); return A.cmpstart(); }
     if(v==="inst"){ A.openrec(me.id); return A.inststart(); }
     if(S.view!=="classview" || S.vcls!==(me.cls||"")) A.classview(me.cls||"");
     return A.cvtab(v);
   },
   other(){ S.other=!S.other; render(); },
+  more(){ if(!S.rec || S.from) return; go("more"); },
   inststart(){
     const r=S.rec; if(!r || S.from) return;
     S.inst={o:INST_Q.map(()=>shuffle([1,2,3])), p:[], i:-1}; go("inst");
@@ -2612,7 +2642,7 @@ const A = {
     const x=S.inst, r=S.rec; if(!x||!r||x.p[x.i]===undefined) return;
     if(x.i<INST_Q.length-1){ x.i++; render(); window.scrollTo(0,0); return; }
     r.inst={d:new Date().toISOString().slice(0,10), p:INST_Q.map((_,i)=>x.p[i]||0)}; saveRecord(r); pushSoon(r);
-    S.inst=null; S.show=0; go("result");
+    S.inst=null; S.show=0; go("more");
     const el=document.getElementById("instcard"); if(el) el.scrollIntoView();
     toast(ka("다 했어요. 결과를 살펴봐요","마쳤습니다. 결과를 살펴보세요"));
   },
@@ -2634,7 +2664,7 @@ const A = {
     if(x.i<CMP_Q.length+1){ x.i++; render(); window.scrollTo(0,0); return; }
     const run={d:new Date().toISOString().slice(0,10), c:x.c, p:CMP_Q.map((_,i)=>x.p[i]||0), s:x.s||0, g:x.g||0};
     r.cmp=(r.cmp||[]).concat([run]).slice(-3); saveRecord(r); pushSoon(r);
-    S.cmp=null; S.show=0; go("result");
+    S.cmp=null; S.show=0; go("more");
     const el=document.getElementById("cmpcard"); if(el) el.scrollIntoView();
     toast(ka("비교 질문을 마쳤어요. 결과를 살펴봐요","비교 질문을 마쳤습니다. 결과를 살펴보세요"));
   },
