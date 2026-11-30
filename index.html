@@ -826,7 +826,7 @@ const URLC = (()=>{ try{ return (new URLSearchParams(location.search).get("c")||
 const S = fresh();
 function fresh(){ return {view:"home",name:"",feel:{k:null,s:null,r:null},ans:Array(60).fill(0),qi:0,deep:[0,0,0,0],di:0,
   deepOrder:DEEP.map(()=>shuffle([1,2,3,4,5,6,7,8,9])),rec:null,show:0,openType:0,friend:0,teacher:false,from:null,mode:ONLINE&&URLC?"class":null,cls:"",tcls:ONLINE?"":"*",vcls:"",cvFrom:null,
-  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
+  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,other:false,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $app = document.getElementById("app");
@@ -878,23 +878,11 @@ ${S.mode==="class"?`
     <input id="nm" type="text" maxlength="20" placeholder="예: 하늘이" value="${esc(S.name)}" autocomplete="off">`}
     <p></p>
     <button class="btn wide" data-act="start">시작하기 </button>
-    ${S.mode==="class"&&!S.found?`<p class="sub" style="margin-bottom:0">전에 검사한 적이 있으면 <b>같은 반, 같은 이름, 같은 비밀번호</b>를 넣고 시작하기를 누르세요. 이전 검사 결과를 볼 수 있어요.</p>`:""}
+    ${S.mode==="class"&&!S.found?`<p class="sub" style="margin-bottom:0">전에 검사한 적이 있으면 <b>같은 반, 같은 이름, 같은 비밀번호</b>를 넣고 시작하기를 누르세요. 이전 검사 결과가 바로 나와요.</p>`:""}
     ${S.found?`<div class="calm" style="margin-top:12px"><b>${esc(S.found.name)}</b> 이름으로 <b>${esc(S.found.date)}</b>에 검사한 결과가 있어요.
       <div class="row" style="margin-top:10px"><button class="btn" data-act="viewprev">이전 검사 결과 보기</button><button class="btn ghost" data-act="retake">다시 검사하기</button></div>
       <p class="sub" style="margin-bottom:0">다시 검사하면 이전 결과는 새 결과로 바뀌어요.</p></div>`:""}`;
-  return `
-  <header class="hero-home">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#cfc4b3" stroke-width="1.2"/><polygon points="86.4,71.0 13.6,71.0 50.0,8.0" fill="none" stroke="#b9684a" stroke-width="1.3" stroke-linejoin="round"/><polygon points="77.0,17.8 64.4,89.5 91.4,42.7 23.0,17.8 35.6,89.5 8.6,42.7" fill="none" stroke="#2f5d50" stroke-width="1.3" stroke-linejoin="round"/><circle cx="77.0" cy="17.8" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="91.4" cy="42.7" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="86.4" cy="71.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="64.4" cy="89.5" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="35.6" cy="89.5" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="13.6" cy="71.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="8.6" cy="42.7" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="23.0" cy="17.8" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="50.0" cy="8.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/></svg>
-    <p class="eyebrow">ENNEAGRAM</p>
-    <h1>나를 알아가는<br class="mo"> 에니어그램 여행</h1>
-    <p class="lead">아홉 가지 성격 유형으로<br class="mo"> 나의 마음을 살펴봅니다.<br>결과보다, 호기심을 가지고<br>내 마음을 들여다보는<br class="mo"> 과정이 더 소중합니다.</p>
-  </header>
-  ${me?`<div class="card">
-    <div class="row between"><div><b>${esc(me.name)}</b> 님으로 로그인되어 있어요 <span class="sub">(${esc(clsName(me.cls||""))})</span></div>
-      <button class="btn ghost small" data-act="sout">로그아웃</button></div>
-    ${studentNav("")}
-    <p class="sub" style="margin-bottom:0">로그아웃을 누르기 전까지 로그인이 유지돼요. 여럿이 함께 쓰는 기기라면 다 쓴 뒤에 로그아웃을 눌러 주세요.</p>
-  </div>`:""}
+  const testCards = me && !S.other ? "" : `
   <div class="card">
     <h2 style="margin-top:0">어떻게 검사할까요?</h2>
     <div class="grid2">
@@ -904,7 +892,7 @@ ${S.mode==="class"?`
         <b>반에서 검사하기</b><span class="sub">선생님이 알려 준 반 코드로 들어가요.<br>선생님과 반 친구들이 내 유형을 볼 수 있어요.</span></button>
     </div>
     ${form}
-    ${prog && prog.name ? `<p></p><button class="btn warm wide" data-act="resume">'${esc(prog.name)}' 하던 검사 이어서 하기</button>`:""}
+    ${!me && prog && prog.name ? `<p></p><button class="btn warm wide" data-act="resume">'${esc(prog.name)}' 하던 검사 이어서 하기</button>`:""}
   </div>
   <div class="card">
     <h2 style="margin-top:0">이렇게 진행해요</h2>
@@ -921,7 +909,22 @@ ${S.mode==="class"?`
       모두 다르게 느껴지면 가장 거리가 먼 보기부터 지우고 남는 것을 고릅니다.<br>
       깊이 고민하기보다 일상의 경험을 떠올리며 편안하게 답해 주세요.
     </div>
-  </div>
+  </div>`;
+  return `
+  <header class="hero-home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#cfc4b3" stroke-width="1.2"/><polygon points="86.4,71.0 13.6,71.0 50.0,8.0" fill="none" stroke="#b9684a" stroke-width="1.3" stroke-linejoin="round"/><polygon points="77.0,17.8 64.4,89.5 91.4,42.7 23.0,17.8 35.6,89.5 8.6,42.7" fill="none" stroke="#2f5d50" stroke-width="1.3" stroke-linejoin="round"/><circle cx="77.0" cy="17.8" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="91.4" cy="42.7" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="86.4" cy="71.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="64.4" cy="89.5" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="35.6" cy="89.5" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="13.6" cy="71.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="8.6" cy="42.7" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="23.0" cy="17.8" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/><circle cx="50.0" cy="8.0" r="2.6" fill="#fffdf9" stroke="#2b2724" stroke-width="1.1"/></svg>
+    <p class="eyebrow">ENNEAGRAM</p>
+    <h1>나를 알아가는<br class="mo"> 에니어그램 여행</h1>
+    <p class="lead">아홉 가지 성격 유형으로<br class="mo"> 나의 마음을 살펴봅니다.<br>결과보다, 호기심을 가지고<br>내 마음을 들여다보는<br class="mo"> 과정이 더 소중합니다.</p>
+  </header>
+  ${me?`<div class="card">
+    <div class="row between"><div><h2 style="margin:0">${esc(me.name)} 님, 반가워요</h2><span class="sub">${esc(clsName(me.cls||""))} · 로그인되어 있어요</span></div>
+      <button class="btn ghost small" data-act="sout">로그아웃</button></div>
+    ${studentNav("")}
+    <div class="row">${prog && prog.name ? `<button class="btn warm" data-act="resume">'${esc(prog.name)}' 하던 검사 이어서 하기</button>`:""}<button class="btn ghost small" data-act="retakeme">다시 검사하기</button></div>
+    <p class="sub" style="margin-bottom:0">로그아웃을 누르기 전까지 로그인이 유지돼요. 여럿이 함께 쓰는 기기라면 다 쓴 뒤에 로그아웃을 눌러 주세요.</p>
+  </div>`:""}
+  ${testCards}
   ${classes.length?`<div class="card">
     <h2 style="margin-top:0">우리 반 친구들 유형 보기</h2>
     <div class="row">${classes.map(c=>`<button class="chip" data-act="classview" data-v="${esc(c)}">${esc(clsName(c))}</button>`).join("")}</div>
@@ -940,7 +943,8 @@ ${S.mode==="class"?`
       </div>
     </div>
   </div>
-  <div class="foot noprint"><button class="teacher-entry" data-act="teacher">선생님 모드${ONLINE?" <small>가입 · 로그인</small>":""}</button></div>`;
+  ${me?`<p class="center noprint"><button class="linkbtn" data-act="other">${S.other?"검사 시작 칸 접기":"다른 친구가 검사하기 · 혼자 검사하기"}</button></p>`:""}
+  <div class="foot noprint"><button class="teacher-entry" data-act="teacher">선생님 모드${ONLINE?(S.tok?` <small>${esc(S.tname||"선생님")} 선생님 로그인 중</small>`:" <small>가입 · 로그인</small>"):""}</button></div>`;
 };
 
 V.feel = () => `
@@ -1174,7 +1178,7 @@ V.result = () => {
     </div>
     <p></p>
     ${readonly?`<button class="btn ghost wide" data-act="goto" data-v="${S.from}">◀ 돌아가기</button>`
-             :`<button class="btn ghost wide" data-act="restart">처음으로</button>${isClass(r)?((meRec()||{}).id===r.id?`<p></p><button class="btn ghost wide" data-act="sout">로그아웃 (다른 친구가 검사하기)</button>`:""):`<p></p><button class="btn danger wide" data-act="delmine" data-v="${esc(r.id)}">이 기기에서 내 결과 지우기</button>`}`}
+             :`<button class="btn ghost wide" data-act="restart">처음으로</button>${isClass(r)?((meRec()||{}).id===r.id?`<p></p><button class="btn ghost wide" data-act="retakeme">다시 검사하기</button><p></p><button class="btn ghost wide" data-act="sout">로그아웃 (다른 친구가 검사하기)</button>`:""):`<p></p><button class="btn danger wide" data-act="delmine" data-v="${esc(r.id)}">이 기기에서 내 결과 지우기</button>`}`}
   </div>`;
 };
 function hbar(label,v,max,color){ return `<div class="hbar"><span>${label}</span><span class="track"><i style="width:${(v/max*100).toFixed(0)}%;background:${color}"></i></span><b>${v}</b></div>`; }
@@ -1234,20 +1238,22 @@ V.classview = () => {
   <div class="card">
     <div class="row between"><h1 style="margin:0">${esc(clsName(cls))} 친구들</h1><button class="btn ghost small noprint" data-act="goto" data-v="${back[0]}">${back[1]}</button></div>
     ${cvTabs()}
-    ${cvTeacherBox()}
+    ${S.cvOnline&&(S.cvGuessTab||cvIsTeacher())?"":cvTeacherBox()}
     ${S.cvOnline && S.cvMsg ? `<div class="note">${esc(S.cvMsg)}</div>` : `
-    <p class="sub">반에서 검사한 친구 ${items.length}명의 유형이에요. 이름을 누르면 그 유형의 설명과 잘 지내는 방법이 나와요.</p>
+    <p class="sub">반에서 검사한 친구 ${items.length}명의 유형이에요. 이름이나 '유형 설명 보기'를 누르면 그 유형의 설명과 잘 지내는 방법이 나와요. 우리 반에 없는 유형도 볼 수 있어요.</p>
     <div class="note">유형은 친구를 더 잘 이해하기 위한 거예요. "넌 ○번이라서 그래" 하고 놀리거나 단정 짓지 않기로 약속해요.</div>
     ${Object.keys(CENTER).map(k=>{const C=CENTER[k];return `
       <h3>${C.name} <span class="sub" style="font-weight:400">${C.types.reduce((n,t)=>n+(group[t]||[]).length,0)}명</span></h3>
       ${C.types.map(t=>`<div class="box" style="border-left:6px solid ${TYPES[t].color}">
         <b>${TYPES[t].e} ${t}번 ${TYPES[t].nick}</b> <span class="sub">${TYPES[t].one} · ${(group[t]||[]).length}명</span>
-        <div class="row" style="margin-top:6px">${(group[t]||[]).map(x=>`<button class="chip ${x.me?"sel":""}" style="${x.me?`background:${TYPES[t].color}`:""}" data-act="cvopen" data-v="${t}">${esc(x.name)}${x.me?" (나)":""}</button>`).join("")||`<span class="sub">아직 없어요</span>`}</div>
+        <div class="row" style="margin-top:6px">${(group[t]||[]).map(x=>`<button class="chip ${x.me?"sel":""}" style="${x.me?`background:${TYPES[t].color}`:""}" data-act="cvopen" data-v="${t}">${esc(x.name)}${x.me?" (나)":""}</button>`).join("")||`<span class="sub">우리 반에는 아직 없어요</span>`}
+          <button class="linkbtn noprint" data-act="cvopen" data-v="${t}">${o===t?"▼ 아래에 설명이 있어요":"유형 설명 보기"}</button></div>
       </div>`).join("")}`}).join("")}
     <p></p><div class="row noprint">${S.cvOnline&&S.cvFrom!=="teacher"?`<button class="btn ghost small" data-act="classview" data-v="${esc(cls)}">새로 고침</button>`:""}<button class="btn ghost small" data-act="print">인쇄하기</button></div>`}
   </div>
   ${S.cvTOpen&&S.cvTeacher&&TYPES[S.cvTeacher.type]?`<div class="card" id="tdetail2"><h2 style="margin-top:0">${TYPES[S.cvTeacher.type].e} ${esc(S.cvTeacher.name?S.cvTeacher.name+" 선생님":"우리 선생님")}은 ${S.cvTeacher.type}번 · ${TYPES[S.cvTeacher.type].nick}</h2>${teacherTipInner(S.cvTeacher.type)}</div>`:""}
   ${o?`<div class="card" id="detail"><h2 style="margin-top:0">${TYPES[o].e} ${o}번 · ${TYPES[o].nick} 친구는…</h2>
+    ${(group[o]||[]).length?"":`<p class="sub">우리 반에는 아직 이 유형의 친구가 없어요. 다른 반 친구나 가족, 앞으로 만날 사람 중에 있을 수 있어요.</p>`}
     <p>${TYPES[o].desc}</p>
     <div class="box good"><b>이 친구의 멋진 점</b><ul class="clean">${TYPES[o].good.map(x=>`<li>${x}</li>`).join("")}</ul></div>
     ${healthBox(o)}
@@ -1491,11 +1497,16 @@ function guessReasons(list, withName){
   return [1,2,3,4,5,6,7,8,9].filter(t=>by[t]).map(t=>`<div class="box" style="border-left:6px solid ${TYPES_K[t].color}"><b>${t}번 ${TYPES_K[t].nick}</b> <span class="sub">— 이렇게 생각한 까닭</span>
     <ul class="clean">${by[t].map(x=>`<li>${withName?`<b>${esc(x.name)}</b> — `:""}${esc(x.why)}</li>`).join("")}</ul></div>`).join("");
 }
+function guessTeacherBox(){
+  const x=S.cvTeacher; if(!x || !TYPES_K[x.type]) return "";
+  return `<div class="box" style="border-left:6px solid ${TYPES_K[x.type].color}"><b>${esc(x.name?x.name+" 선생님":"우리 선생님")}이 알려 준 유형</b><br><span style="font-size:1.1rem;font-weight:700">${TYPES_K[x.type].e} ${x.type}번 ${TYPES_K[x.type].nick}</span>
+        <div style="margin-top:10px">${teacherTipInner(x.type)}</div></div>`;
+}
 function studentGuess(g, me){
   const editing = g.open && me && (!g.mine || S.gedit);
   let s=`<h2>선생님은 어떤 유형일까?</h2>
     <p>내 검사를 하고 친구들의 유형도 살펴봤다면, 이번에는 우리 선생님을 떠올려 보세요.<br>선생님은 아홉 가지 가운데 어떤 유형에 가까울까요?</p>`;
-  if(!g.open && !g.revealed && !g.mine) return s+`<div class="note">선생님이 아직 이 활동을 열지 않았어요.</div>`;
+  if(!g.open && !g.revealed && !g.mine) return s+`<div class="note">선생님이 아직 이 활동을 열지 않았어요.</div>`+guessTeacherBox();
   if(g.open && !me) s+=`<div class="note">참여하려면 먼저 로그인해야 해요. 첫 화면에서 '반에서 검사하기'를 누르고 <b>같은 반 코드, 이름, 비밀번호</b>로 한 번 들어오면, 로그아웃하기 전까지는 다시 로그인하지 않아도 돼요.</div>`;
   if(g.mine && !editing) s+=`<div class="box good"><b>내가 낸 생각</b><br><span style="font-size:1.1rem;font-weight:700">${g.mine.type}번 ${TYPES_K[g.mine.type].nick}</span><br>${esc(g.mine.why)}
       ${g.open&&me?`<div style="margin-top:10px"><button class="btn ghost small" data-act="gedit">고치기</button></div>`:""}</div>`;
@@ -1511,10 +1522,9 @@ function studentGuess(g, me){
   if(g.revealed){
     s+=`<h2>우리 반 친구들의 생각</h2>${guessChart(g.counts||{},g.total||0)}
       <div class="calm">겉으로 보이는 모습과 속마음은 다를 수 있어요. 그래서 틀린 답은 없어요. 친구들이 선생님의 어떤 모습을 보았는지 살펴보세요.</div>
-      ${S.cvTeacher?`<div class="box" style="border-left:6px solid ${TYPES_K[S.cvTeacher.type].color}"><b>선생님이 알려 준 유형</b><br><span style="font-size:1.1rem;font-weight:700">${S.cvTeacher.type}번 ${TYPES_K[S.cvTeacher.type].nick}</span>
-        <div style="margin-top:10px">${teacherTipInner(S.cvTeacher.type)}</div></div>`:""}
+      ${guessTeacherBox()}
       ${g.reasons&&g.reasons.length?`<h2>친구들이 쓴 까닭</h2>${guessReasons(g.reasons,false)}`:""}`;
-  } else if(g.open || g.mine) s+=`<p class="sub">친구들의 생각은 선생님이 공개하면 여기에서 볼 수 있어요.</p>`;
+  } else if(g.open || g.mine) s+=`<p class="sub">친구들의 생각은 선생님이 공개하면 여기에서 볼 수 있어요.</p>`+(g.open?(S.cvTeacher?`<p class="sub">선생님의 유형과 선생님과 잘 지내는 방법도 그때 여기에서 볼 수 있어요.</p>`:""):guessTeacherBox());
   return s;
 }
 function teacherGuess(g){
@@ -2044,7 +2054,56 @@ function teacherLocal(){
   </div>`;
 }
 
-function render(){ setAud(S.rec ? S.rec.aud : S.aud); $app.innerHTML = V[S.view](); }
+function render(){ setAud(S.rec ? S.rec.aud : S.aud); $app.innerHTML = V[S.view](); saveView(); }
+/* 새로고침해도 보던 화면으로 돌아오도록, 지금 보는 화면을 이 탭에 적어 둔다 */
+let restoring=true;
+function saveView(){
+  if(restoring) return;
+  if(["home","feel","feel2","calm","quiz","deep"].includes(S.view)){ sset("ennea_view",null); return; }
+  let v=null;
+  if((ONLINE?!!S.tok:S.teacher) && (["teacher","guide","admin","qr"].includes(S.view) || (S.view==="classview"&&S.cvFrom==="teacher")))
+    v={who:"t",view:S.view,tcls:S.tcls,vcls:S.vcls,tab:S.cvTab};
+  else {
+    const me=meRec();
+    if(me && S.view==="result" && S.rec && S.rec.id===me.id && !S.from) v={who:"s",view:"result"};
+    else if(me && S.view==="classview" && S.vcls===(me.cls||"") && S.cvFrom!=="teacher") v={who:"s",view:"classview",tab:S.cvTab};
+  }
+  if(v) sset("ennea_view",JSON.stringify(v));   // 그 밖의 화면(유형 설명 등)에서는 바로 앞 화면을 기억해 둔다
+}
+async function restoreSession(sv){
+  try{
+    if(S.view!=="home") return;
+    const tk = ONLINE ? store.get("ennea_tok",null) : null;
+    if(tk && tk.tok){
+      S.tok=tk.tok; S.tname=tk.name||""; S.teacher=true; S.tcls=""; S.tlist=[];
+      const back = sv && sv.who==="t";
+      if(back) go("teacher"); else render();
+      try{
+        const j=await api("listClasses",{token:S.tok});
+        S.tclasses=j.classes||[]; S.tadmin=!!j.admin; S.ttype=+j.ttype||0; S.tshow=!!j.tshow;
+      }catch(e){
+        if(/로그인/.test(e.message)){ S.tok=null; S.teacher=false; store.del("ennea_tok"); if(back) toast(e.message); }
+        render(); if(!S.tok || back) return;
+      }
+      if(!back && S.view==="teacher") render();
+      if(back){
+        if(sv.tcls && S.tclasses.some(c=>c.code===sv.tcls)) await A.topen(sv.tcls);
+        if(sv.view==="classview" && sv.vcls && sv.vcls===S.tcls){ A.classview(sv.vcls); if(sv.tab==="guess"||sv.tab==="mind") A.cvtab(sv.tab); }
+        else if(sv.view==="guide") go("guide");
+        else if(sv.view==="admin" && S.tadmin) A.admin();
+        else render();
+        return;
+      }
+    } else if(!ONLINE && sv && sv.who==="t" && store.get("ennea_tlocal",false)){
+      S.teacher=true; if(sv.tcls) S.tcls=sv.tcls; go(sv.view==="guide"?"guide":"teacher"); return;
+    }
+    const me=meRec();
+    if(me && sv && sv.who==="s"){
+      if(sv.view==="result") A.openrec(me.id);
+      else if(sv.view==="classview"){ A.classview(me.cls||""); if(sv.tab==="guess"||sv.tab==="mind") A.cvtab(sv.tab); }
+    }
+  } finally { restoring=false; saveView(); }
+}
 
 /* =========================================================
    5. 동작
@@ -2068,7 +2127,7 @@ const A = {
         keep.cls=info.code;
         if(!S.retake){
           const prev=cleanRecord((await api("myResult",{code:info.code,name:nm,pin})).record);
-          if(prev){ S.found=prev; S.name=nm; S.ccode=info.code; S.pin=pin; render(); toast("이전에 검사한 결과가 있어요"); return; }
+          if(prev){ S.found=prev; S.name=nm; S.ccode=info.code; S.pin=pin; A.viewprev(); toast("이전 검사 결과를 불러왔어요"); return; }
         }
         toast((info.teacher?info.teacher+" 선생님의 ":"")+info.name+"에서 검사해요");
       }catch(e){ toast(e.message); return; }
@@ -2079,7 +2138,7 @@ const A = {
         keep.cls=/^\d+-\d+$/.test(S.cls)?S.cls:"5-1"; store.set("ennea_lastcls",keep.cls);
         const prev=!S.retake && classRecords().filter(x=>(x.cls||"")===keep.cls && x.name===nm && !x.imported).pop();
         if(prev && prev.pin && prev.pin!==pin){ toast("이 이름으로 한 검사가 있는데 비밀번호가 달라요"); return; }
-        if(prev){ S.found=prev; S.name=nm; render(); toast("이전에 검사한 결과가 있어요"); return; }
+        if(prev){ S.found=prev; S.name=nm; S.pin=pin; A.viewprev(); toast("이전 검사 결과를 불러왔어요"); return; }
       }
     }
     if(S.retake && S.found) keep.reuseId=S.found.id;
@@ -2141,6 +2200,12 @@ const A = {
     if(v==="result") return A.openrec(me.id);
     if(S.view!=="classview" || S.vcls!==(me.cls||"")) A.classview(me.cls||"");
     return A.cvtab(v);
+  },
+  other(){ S.other=!S.other; render(); },
+  retakeme(){
+    const me=meRec(); if(!me) return;
+    if(!confirm("다시 검사할까요? 검사를 끝까지 마치면 이전 결과는 새 결과로 바뀌어요.")) return;
+    Object.assign(S,fresh(),{name:me.name,mode:"class",cls:me.cls||"",aud:"kid",pin:me.pin||"",reuseId:me.id}); go("feel");
   },
   sout(){ menuAt=0; store.del("ennea_me"); Object.assign(S,fresh()); go("home"); toast("로그아웃했어요"); },
   print(){ window.print(); },
@@ -2501,7 +2566,9 @@ function wrap(g,text,x,y,maxW,lh){
   r.mode="private"; r.cls=""; r.link=true; r.imported=false;
   saveRecord(r); S.rec=r; S.show=0; S.from=null; S.view="result";
 })();
+const SAVED_VIEW=(()=>{ try{ return JSON.parse(sget("ennea_view")||"null"); }catch(e){ return null; } })();
 render();
+restoreSession(SAVED_VIEW);
 refreshMenu();
 </script>
 </body>
