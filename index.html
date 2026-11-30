@@ -687,6 +687,95 @@ function arrowHint(r, run, readonly){
     ${out&&!readonly?`<div class="row" style="margin-top:8px"><button class="chip" data-act="show" data-v="${out}">${out}번 설명 보기</button></div>`:""}
     <p class="sub" style="margin:8px 0 0">${k("힘들 때의 내 모습은 스스로 잘 안 보일 수 있어요. 가족이나 선생님께 '내가 힘들 때 어때 보여요?' 하고 물어봐도 좋아요.","지쳤을 때의 내 모습은 스스로 잘 보이지 않을 수 있습니다. 가까운 사람에게 물어보는 것도 도움이 됩니다.")}</p></div>`;
 }
+/* ---------- 본능적 변형(하위유형) — 참고자료 '에니어그램 9가지 유형 설명'의 본능적 변형 표를 바탕으로 정리 ---------- */
+// 세 가지 본능: 1 자기보존, 2 사회적, 3 일대일
+const INST_K = [null,
+ {n:"나를 돌보는 마음",s:"자기보존",d:"몸이 편한지, 안전한지, 준비물과 내 물건이 잘 있는지에 마음이 먼저 가요. 내 자리와 내 생활을 잘 챙기고, 편안한 곳에 있을 때 힘이 나요."},
+ {n:"함께하는 마음",s:"사회적",d:"우리 반, 우리 모둠 안에서 내가 어떤 자리에 있는지, 친구들이 나를 어떻게 생각하는지에 마음이 먼저 가요. 여럿이 함께할 때, 내가 도움이 될 때 힘이 나요."},
+ {n:"깊이 통하는 마음",s:"일대일",d:"마음이 딱 맞는 한 친구, 푹 빠질 수 있는 한 가지에 마음이 먼저 가요. 단짝과 깊이 통할 때, 좋아하는 것에 흠뻑 빠질 때 힘이 나요."}];
+const INST_A = [null,
+ {n:"자기보존 본능",s:"자기보존",d:"신체적 안락과 안전을 중시하고 음식·옷·금전·건강에 관심이 갑니다. 잘 발달하면 현실적이고 가정적이며 안정을 가꾸지만, 지나치면 신체적인 것과 건강에 집착합니다."},
+ {n:"사회적 본능",s:"사회적",d:"다른 사람의 사랑과 인정, 집단 안에서의 자리(역할·명예)를 중시하고 필요한 존재가 되는 데 몰두합니다. 잘 발달하면 사람들과 교류를 즐기고 일과 원칙, 정의에 힘쓰지만, 지나치면 친밀한 관계를 피하거나 사회에 대한 분노에 빠집니다."},
+ {n:"일대일 본능",s:"일대일",d:"끌리는 사람과 대상에 강하게 몰입하고 강렬함을 추구합니다. 잘 발달하면 깊고 순수하게 탐구하며 자기완성에 힘쓰지만, 지나치면 정작 필요한 일을 놓치고 산만해집니다."}];
+// 질문마다 보기 순서: [자기보존, 사회적, 일대일]
+const INST_Q = [
+ {q:"새로운 반이 된 첫날, 가장 먼저 마음이 가는 것은?",o:["내 자리가 어디인지, 교실이 편한지, 필요한 물건이 다 있는지","어떤 친구들이 있는지, 내가 이 반에 잘 어울릴지","마음이 딱 맞을 것 같은 친구가 한 명 있는지"]},
+ {q:"쉬는 시간에 내가 가장 좋아하는 것은?",o:["내 자리에서 편하게 쉬거나 내 할 일을 하는 것","여러 친구와 다 같이 어울려 노는 것","단짝과 둘이서 깊은 이야기를 하거나, 좋아하는 한 가지에 푹 빠지는 것"]},
+ {q:"현장체험학습 가기 전날, 가장 신경 쓰이는 것은?",o:["준비물, 도시락, 날씨처럼 챙겨야 할 것들","누구와 같은 모둠인지, 다 같이 재미있게 지낼 수 있을지","제일 친한 친구와 짝이 될 수 있는지, 가장 기대되는 그 한 가지"]},
+ {q:"내가 가장 속상한 때는?",o:["내 물건이나 내 자리, 내 시간을 방해받을 때","나만 빼고 친구들끼리 어울릴 때","단짝이 다른 친구와 더 친해 보일 때"]},
+ {q:"용돈이 생기면?",o:["모아 두거나, 꼭 필요한 것이나 먹고 싶은 것을 산다","친구들과 함께 쓰거나 같이 놀 때 쓴다","내가 푹 빠진 것 하나에 쓰거나, 특별한 한 사람을 위해 쓴다"]},
+ {q:"나는 이럴 때 힘이 나요.",o:["편안하고 안전한 곳에서 내 생활이 잘 굴러갈 때","우리 반, 우리 모둠에 내가 도움이 되고 인정받을 때","누군가와, 또는 무언가와 마음이 깊이 통했다고 느낄 때"]}
+];
+const INST_QA = [
+ {q:"새로운 모임이나 직장에 간 첫날, 가장 먼저 주의가 가는 것은?",o:["공간이 편한지, 일정과 식사 등 필요한 것이 갖춰져 있는지","누가 어떤 역할인지, 내가 이 집단에서 어떤 자리에 있을지","마음이 통할 것 같은, 끌리는 한 사람이 있는지"]},
+ {q:"여유 시간이 생기면 가장 하고 싶은 것은?",o:["집과 생활을 정돈하고 몸을 편히 쉬게 하는 것","사람들과 모임에 함께하거나 공동의 일에 참여하는 것","가까운 한 사람과 깊이 있는 시간을 보내거나 한 가지에 몰입하는 것"]},
+ {q:"여행을 준비할 때 가장 신경 쓰는 것은?",o:["숙소, 음식, 비용, 건강 같은 실질적인 것","누구와 함께 가는지, 일행이 모두 잘 어울릴지","꼭 하고 싶은 강렬한 경험 하나, 또는 함께할 그 한 사람"]},
+ {q:"가장 견디기 힘든 것은?",o:["생활의 안정(돈, 건강, 내 공간과 시간)이 흔들리는 것","집단에서 소외되거나 내 자리를 잃는 것","가까운 사람과의 연결이 식거나 끊어지는 것"]},
+ {q:"돈과 에너지를 주로 쓰는 곳은?",o:["저축, 집, 건강, 먹는 것 등 안정을 위한 것","모임, 경조사, 공동체 활동과 관계 유지","끌리는 대상 하나에 아낌없이, 또는 특별한 한 사람에게"]},
+ {q:"나는 이럴 때 살아 있다고 느낍니다.",o:["생활이 안정되고 편안하게 잘 굴러갈 때","공동체에 기여하고 인정받을 때","누군가와, 또는 무언가와 깊이 통했다고 느낄 때"]}
+];
+// 27가지 하위유형: [자기보존, 사회적, 일대일], ct = 역유형(그 유형의 일반적인 모습과 달라 보임)
+const SUB = {
+1:[{k:"걱정",d:["끊임없이 완벽해지려 노력하고 스스로를 비판하고 고칩니다.","관심이 자신의 내부를 향하며, 1번 가운데 분노를 가장 많이 억누릅니다.","따뜻하고 친절하며 자애롭습니다."]},
+   {k:"부적응(본보기)",d:["자신의 옳은 방식을 사람들에게 보여 주려 합니다.","일에서 완벽을 추구하고, 지적이고 차분해 보이며 가장 경직되기 쉽습니다.","사회적 이슈에 관심이 많습니다."]},
+   {k:"질투(열정)",ct:1,d:["자신보다 다른 사람을 고치고 완벽하게 만들려 합니다.","1번 가운데 유일하게 분노를 드러내 놓고 표현합니다.","쾌활하고 열정과 생기가 넘칩니다."]}],
+2:[{k:"특권",ct:1,d:["귀엽고 사랑스러운 아이 같은 모습으로 사람의 마음을 얻고, 특별하게 대해 주기를 바랍니다.","겁이 많고 사람을 믿는 데 어려움이 있습니다.","사랑에 대한 감정과 갈망을 더 많이 표현합니다."]},
+   {k:"야망",d:["'내가 아니면 안 된다'는 마음으로 힘과 능력을 발휘해 집단의 마음을 얻습니다.","지적이고 능력이 뛰어나며 영향력이 강한 리더형입니다.","사회적으로 중요한 인물이 되고 싶어 하며, 2번 가운데 자부심이 가장 강합니다."]},
+   {k:"공격·유혹(매력)",d:["특정한 사람에게 그가 원하는 것을 무엇이든 베풀어 마음을 얻으려 합니다.","가장 가까운 한 사람에게 특별한 존재가 되기를 원합니다.","적극적이고 열정적으로 다가갑니다."]}],
+3:[{k:"안전(실용)",ct:1,d:["안전과 안정을 위해 효율적으로, 스스로 알아서 일하는 일꾼입니다.","인정받고 싶지만 겉으로 드러내지 않습니다. '허영이 없다'는 것을 자랑으로 여깁니다.","덜 외향적이고 이미지에 대한 관심이 적습니다."]},
+   {k:"명예",d:["세련된 이미지를 만들고, 사람들 앞에서 성취를 인정받으려 합니다.","많은 사람의 동경과 박수를 필요로 하며, 경쟁과 승리에 관심이 많습니다.","가장 3번다운 3번입니다."]},
+   {k:"매력",d:["카리스마와 개인적인 매력으로 사람의 마음을 끌어당깁니다.","명예보다 가까운 사람에게 매력적으로 보이는 것에 관심이 있고, 인정을 받으면 수줍어합니다.","다른 사람이 더 잘되도록 지원하면서 성취를 이룹니다."]}],
+4:[{k:"불굴(대담)",ct:1,d:["고통을 안으로 삭이며 덜 표현하는 '밝은 4번'입니다.","의미가 있다고 느끼면 어렵고 위험한 일에도 대담하게 뛰어듭니다.","자신을 다 아는 것처럼 말하거나 바꾸려 들면 격렬하게 반발합니다."]},
+   {k:"수치",d:["고통을 숨기지 않고 깊이 슬퍼하는 '슬픈 4번'입니다.","자신을 알아주는 사람에게 기대며, 수치심과 열등감을 자주 느낍니다.","자신의 부족함을 먼저 찾기 때문에 남과 경쟁하지 않습니다."]},
+   {k:"경쟁",d:["고통과 열등감을 분노로 표현하는 '화난 4번'입니다.","경쟁과 대결을 마다하지 않고, 좋은 이미지에 크게 신경 쓰지 않습니다.","가까운 관계에서 끌어당겼다 밀어내기를 반복합니다."]}],
+5:[{k:"은신처",d:["'내 집은 나의 성'. 자신만의 공간으로 물러나 경계선과 사생활을 지킵니다.","다른 사람의 기대, 간섭, 요구, 소음을 싫어합니다.","활동을 줄이고 에너지와 자원을 아낍니다."]},
+   {k:"토템(전문가)",d:["지식과 진리, 근원을 찾아다닙니다.","지적 관심사와 공유하는 가치를 통해 사람들과 연결됩니다.","다른 5번보다 외향적이며, 자신의 전문 분야에서 이끄는 역할을 합니다."]},
+   {k:"자신감(신뢰)",ct:1,d:["이상적인 관계와 깊은 연결을 찾는 데 마음을 둡니다.","감정이 강렬하고 낭만적이며 민감합니다. 예술을 통해 깊은 공허함을 표현하기도 합니다.","함께 있으면 안전하다고 느낄 수 있는 한 사람을 찾습니다."]}],
+6:[{k:"온화",d:["안전을 위해 믿을 만한 사람과 조직의 보호 안에 있고 싶어 합니다.","사람들과 연결되어 두려움에 대처합니다. 따뜻하고 친절하며 붙임성이 있습니다.","6번 가운데 두려움과 불안을 가장 많이 느낍니다."]},
+   {k:"의무",d:["의무를 우선하며 안전을 지킵니다.","확실한 권위와 규칙을 따름으로써 두려움에 대처합니다.","정확하고 냉정하며, 지나치게 확신에 차 보일 수 있습니다."]},
+   {k:"강함",ct:1,d:["'공격이 최선의 방어'. 두려움에 강하게 맞섬으로써 두려움에 대처합니다.","자신을 지킬 수 있을 만큼 강해지려 노력합니다.","불안할수록 거칠어지고 반대 입장을 취하며 권위에 도전합니다."]}],
+7:[{k:"가족의 수호자",d:["믿을 수 있는 사람들과 무리를 이루고 그 안에서 필요한 것을 얻습니다.","매우 실질적이며 원하는 것을 얻고 좋은 기회를 찾아내는 데 능합니다.","쾌활하고 말을 잘하며 붙임성이 있고, 놀이와 여행 같은 즐길 거리를 좋아합니다."]},
+   {k:"희생",ct:1,d:["자신의 즐거움보다 다른 사람의 필요를 앞세우며 봉사합니다.","좋은 사람이 되기를 원해, 자기 욕심이 보이면 의식적으로 누릅니다.","도와주고자 하는 마음이 강합니다."]},
+   {k:"피암시성(꿈꾸는 사람)",d:["상상을 통해 세상을 아름답게 그리며, 이상적인 관계와 최고의 경험을 꿈꿉니다.","걱정 없이 즐기고 꿈꾸며, 매우 이상적이고 다소 순진합니다.","끌리는 대상에 주저 없이 다가가지만 곧 싫증을 내기도 합니다."]}],
+8:[{k:"만족",d:["생존과 물질적 안정을 중요하게 여기고, 자신에게 필요한 것을 곧바로 좇습니다.","어려운 상황에서 살아남는 법, 원하는 것을 얻는 법을 압니다.","좌절을 견디기 어려워합니다."]},
+   {k:"공모(연대)",ct:1,d:["힘없는 사람과 사회적 약자를 지키기 위해 나섭니다.","권력에 맞서 사람들을 보호하려고 힘을 씁니다.","다른 8번보다 부드럽고 친절합니다."]},
+   {k:"소유",d:["상황의 중심에 서려 하고, 8번 가운데 가장 반항적입니다.","자신의 가치관과 다르면 직설적으로 말하고 사람들을 움직이려 합니다.","규칙에 얽매이지 않고 자기 뜻대로 행동하려 합니다."]}],
+9:[{k:"식욕(편안함)",d:["반복되는 일상과 편안한 활동 속에서 자신을 잊기를 좋아합니다.","다른 9번보다 혼자만의 시간을 좋아합니다.","짜증을 내고 완고하게 버틸 수 있어 8번처럼 보이기도 합니다."]},
+   {k:"참여",ct:1,d:["모임을 위해 일을 도맡아 하며, 거절을 잘 못합니다.","의견을 조정하고 관계를 잇는 평화로운 중재자입니다.","자신의 스트레스를 드러내지 않습니다. 3번이나 2번처럼 보일 수 있습니다."]},
+   {k:"융합",d:["가까운 한 사람(친구, 가족 등)과 하나가 되듯 깊이 맞춰 갑니다.","매우 친절하고 온화하며 다정합니다. 자기주장이 강하지 않습니다.","관계의 거리 변화에 민감하며, 2·3·4번처럼 보일 수 있습니다."]}]
+};
+function instCount(run){ const n=[0,0,0,0]; run.p.forEach(v=>{ if(v>=1&&v<=3) n[v]++; }); return n; }
+function instDom(run){ if(!run) return []; const n=instCount(run), m=Math.max(n[1],n[2],n[3]); return m?[1,2,3].filter(i=>n[i]===m):[]; }
+function subtypeBox(t, dom, title){
+  return `<div class="box"><b>${title||`${t}번의 세 가지 하위유형`}</b>
+    <p class="sub" style="margin:4px 0 0">같은 ${t}번이어도 우세한 본능에 따라 모습이 달라집니다. <b>역유형</b>은 그 유형의 일반적인 모습과 달라서 다른 유형으로 착각하기 쉽습니다.</p>
+    ${[1,2,3].map(i=>{ const x=SUB[t][i-1], on=dom.includes(i);
+      return `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;${on?"background:#eef3ee;border:1.5px solid #9fbcae":"border:1px solid var(--line)"}">
+        <b>${INST_A[i].s} · ${x.k}</b>${x.ct?` <span class="tag">역유형</span>`:""}${on?` <span class="tag" style="background:#d9e8dd">나의 우세한 본능</span>`:""}
+        <ul class="clean">${x.d.map(y=>`<li>${y}</li>`).join("")}</ul></div>`; }).join("")}</div>`;
+}
+function instCard(r, readonly, t){
+  if(!r) return "";
+  const run=r.inst, adult=r.aud==="adult", I=adult?INST_A:INST_K, dom=instDom(run), n=run?instCount(run):null;
+  if(readonly && !run) return "";
+  const k=(x,y)=>adult?y:x;
+  const result = !run ? "" : `
+    <div class="box"><b>${esc(run.d)} ${k("내 마음이 먼저 가는 곳","본능 질문 결과")}</b>
+      ${[1,2,3].map(i=>hbar(`${I[i].n}`,n[i],run.p.length,["","#b98a4a","#5f8f7f","#7f6390"][i])).join("")}
+      <p style="margin:8px 0 0">${!dom.length?k("이번에는 고르기 어려웠군요. 괜찮아요. 다음에 다시 해 봐요.","이번에는 고르기 어려우셨군요. 다음에 다시 해 보세요.")
+        :dom.length>1?k(`<b>${dom.map(i=>I[i].n).join(", ")}</b>이 비슷하게 나왔어요. 세 마음은 누구에게나 다 있어요.`,`<b>${dom.map(i=>I[i].n).join(", ")}</b>이 비슷하게 나왔습니다. 세 본능은 누구에게나 모두 있습니다.`)
+        :k(`${esc(r.name)} 친구는 <b>${I[dom[0]].n}</b>(${I[dom[0]].s})에 마음이 먼저 가는 편이에요.`,`<b>${I[dom[0]].n}</b>이 우세한 편입니다.`)}</p></div>
+    ${[1,2,3].map(i=>`<div class="box" style="${dom.includes(i)?"border-left:6px solid var(--main)":""}"><b>${I[i].n}</b>${adult?"":` <span class="sub">(${I[i].s})</span>`}<br>${I[i].d}</div>`).join("")}
+    <p class="sub">${k("세 가지 마음은 누구에게나 다 있어요. 그중 하나가 조금 더 앞에 나올 뿐이에요. 같은 유형인 친구끼리도 이 마음이 다르면 꽤 다르게 보여요. 그래서 '나는 저 친구랑 같은 번호인데 왜 다르지?' 하고 느낄 수 있어요.","세 본능 가운데 하나가 우세하지만 세 가지 모두 우리 안에 있습니다. 상황에 맞게 자연스럽게 나오는 것이 이상적입니다.")}</p>
+    ${adult?subtypeBox(t,dom):""}`;
+  if(readonly) return `<div class="card"><h2 style="margin-top:0">${k("마음이 먼저 가는 곳","본능적 변형(하위유형)")}</h2>${result}${adult?"":subtypeBox(t,dom,`${t}번 아이의 세 가지 하위유형 (선생님용)`)}</div>`;
+  return `<div class="card noprint">
+    <h2 style="margin-top:0">${k("마음이 먼저 가는 곳 — 같은 유형인데 왜 달라 보일까?","본능적 변형(하위유형) 알아보기")}</h2>
+    <p>${k("사람은 마음이 먼저 가는 곳이 세 가지 있어요. 여섯 가지 질문으로 내 마음이 어디에 먼저 가는지 알아봐요. 2분쯤 걸려요.","같은 유형이어도 우세한 본능(자기보존·사회적·일대일)에 따라 모습이 달라집니다. 여섯 가지 질문으로 나의 우세한 본능을 살펴보고, 내 유형의 하위유형 설명을 읽어 보세요. 2분쯤 걸립니다.")}</p>
+    ${result}
+    <button class="btn" style="margin-top:10px" data-act="inststart">${run?k("다시 해 보기","다시 해 보기"):k("질문 시작하기","질문 시작하기")}</button>
+  </div>`;
+}
 // 후보: 내가 고른 유형 + 추천 1~3순위
 function cmpCands(r){ const c=calc(r); return [...new Set([r.chosen||0,...c.rank.slice(0,3)].filter(Boolean))]; }
 const cmpCan = r => !!r;
@@ -817,6 +906,30 @@ const CORE_A = {
    ess:"사랑 · 깨어 있는 행동",essd:"나의 존재와 바람도 다른 사람의 것만큼 소중합니다. 내 목소리를 내도 연결은 끊어지지 않습니다.",
    find:["하루 한 번 '나는 이것이 좋다'고 말하기","미뤄 둔 일을 5분만 먼저 시작하기","불편해도 의견 하나를 부드럽게 말해 보기"]}
 };
+// 알아차리는 신호 / 살펴볼 버릇 / 활짝 피어난 모습 — 참고자료 '에니어그램책 사진'의 세 표(일깨우는 신호, 살펴볼 패턴, 미덕과 비전)의 뜻을 풀어 다시 썼다
+const CORE_MORE_K = {
+1:["내가 다 고쳐 놓아야 할 것 같은 마음이 들 때","나와 친구를 '옳다, 틀리다'로 자꾸 따지는 버릇","넓은 마음으로 지혜롭게 살피며, 더 좋은 세상을 위해 힘쓰는 사람"],
+2:["친구가 나를 좋아하게 하려면 내가 먼저 다가가야만 할 것 같을 때","친구를 챙기느라 내 것을 자꾸 내려놓는 버릇","나와 친구를 똑같이 아끼고 따뜻하게 돌보는 사람"],
+3:["칭찬과 눈길을 받으려고 나를 몰아세우기 시작할 때","진짜 내가 아닌, 멋져 보이는 다른 사람이 되려는 버릇","내 힘을 키우고, 꾸미지 않은 내 모습으로 친구들에게 좋은 본보기가 되는 사람"],
+4:["상상 속에서 속상한 느낌을 자꾸 키우며 붙잡고 있을 때","친구와 나를 견주며 나를 깎아내리는 버릇","지난 일을 흘려보내고, 겪은 모든 일을 자라는 힘으로 바꾸는 사람"],
+5:["사람들에게서 물러나 내 생각 속으로만 들어가고 있을 때","겪은 일을 느끼기보다 따지고 분석만 하는 버릇","미리 판단하지 않고 세상을 있는 그대로 깊이 바라보는 사람"],
+6:["내 생각보다 다른 사람이나 정해진 답에 기대려고 할 때","나를 믿지 않고 밖에서 답을 찾는 버릇","나를 믿고, 어려운 일도 용기 있게 헤쳐 나가는 사람"],
+7:["'저기 가면 더 좋은 게 있을 텐데' 하는 생각이 들 때","지금보다 다음에 일어날 일에 마음이 먼저 가 있는 버릇","지금 이 순간을 기뻐하고 그 행복을 친구들과 나누는 사람"],
+8:["꼭 내 뜻대로 되게 하려고 밀어붙이고 싸워야 한다고 느낄 때","나와 주변을 꽉 쥐고 무리하게 몰아붙이는 버릇","믿는 것을 당당하게 지키고, 그 힘으로 세상에 좋은 일을 하는 사람"],
+9:["내 마음은 묻어 두고 다른 사람이 하자는 대로만 따라가고 있을 때","어떤 일에도 마음이 움직이지 않게 버티는 버릇","평화롭고 따뜻하게 사람들의 마음을 편안하게 해 주는 사람"]
+};
+const CORE_MORE_A = {
+1:["모든 것을 내가 바로잡아야 한다는 의무감이 들 때","자신과 다른 사람을 판단하고 비난하는 습관","분별 있는 지혜로 더 큰 목적을 위해 사는 사람"],
+2:["마음을 얻으려면 내가 먼저 다가가야 한다고 믿게 될 때","다른 사람을 위해 자신을 내려놓는 습관","자신과 타인을 함께 돌보며 조건 없는 선의를 나누는 사람"],
+3:["지위와 관심을 얻으려고 스스로를 몰아세울 때","진짜 내가 아닌 다른 누군가가 되려 애쓰는 습관","자신을 계발하고, 진실한 모습으로 다른 이의 본보기가 되는 사람"],
+4:["상상으로 감정을 키우고 그 감정을 붙들고 있을 때","남과 비교하며 자신을 깎아내리는 습관","과거를 놓아 보내고, 겪은 일을 통해 새로워지는 사람"],
+5:["현실에서 물러나 생각과 개념의 세계로 들어갈 때","경험을 느끼기보다 지나치게 분석하는 습관","판단과 기대 없이 자신과 세상을 깊이 통찰하는 사람"],
+6:["길잡이를 찾아 자신 밖의 무언가에 기대려 할 때","자신이 아닌 외부에 의지하는 습관","자신을 신뢰하고 용기 있게 삶을 헤쳐 가는 사람"],
+7:["어딘가에 더 좋은 것이 있을 것 같다고 느낄 때","지금이 아니라 다음에 올 일에 마음이 가 있는 습관","존재하는 것 자체를 기뻐하며 그 행복을 나누는 사람"],
+8:["일이 되게 하려면 밀어붙이고 싸워야 한다고 느낄 때","삶을 지나치게 통제하고 무리하게 몰아붙이는 습관","신념을 당당히 지키며 그 힘으로 세상에 좋은 영향을 주는 사람"],
+9:["자신을 잊고 다른 사람의 요구에 맞춰 주고만 있을 때","어떤 경험에도 영향받지 않으려 버티는 습관","세상에 평화와 치유를 가져오는 사람"]
+};
+for(let t=1;t<=9;t++){ [CORE_K[t].sig,CORE_K[t].pat,CORE_K[t].vis]=CORE_MORE_K[t]; [CORE_A[t].sig,CORE_A[t].pat,CORE_A[t].vis]=CORE_MORE_A[t]; }
 // 선생님 유형별: 집착이 올라올 때 아이들과 관계를 만드는 말
 const TWORDS = {
 1:["\"틀려도 괜찮아. 선생님도 틀릴 때가 있어.\"","\"네 방법도 좋은 방법이네.\"","\"이만하면 충분해. 이제 쉬자.\""],
@@ -835,9 +948,12 @@ function coreBox(t){
       <p class="sub" style="margin:6px 0 8px">${ka("누구나 마음속에 <b>두려움</b>이 있어요. 두려우면 무언가를 꼭 붙잡게 되는데, 이것을 <b>집착</b>이라고 해요. 집착은 나를 열심히 하게 하고 자라게 하는 힘이 되기도 해요. 하지만 너무 세게 붙잡으면 나를 아프게 하고, 그것만 보여서 눈앞이 좁아져요.",
         "누구에게나 근본적인 <b>두려움</b>이 있고, 그 두려움 때문에 무언가를 붙잡는 <b>집착</b>이 생깁니다. 집착은 나를 성장시키는 동력이 되기도 하지만, 과해지면 스스로를 아프게 하고 시야를 좁게 만듭니다.")}</p>
       <ul class="clean"><li><b>바라는 것:</b> ${T.want}</li><li><b>${ka("두려운 것","두려움")}:</b> ${T.fear}</li><li><b>${ka("꼭 붙잡는 것(집착)","집착")}:</b> ${K.cling}</li>
-        <li><b>${ka("힘이 될 때","동력이 될 때")}:</b> ${K.power}</li><li><b>${ka("너무 세게 붙잡으면","과해지면")}:</b> ${K.hurt}</li></ul></div>
+        <li><b>${ka("힘이 될 때","동력이 될 때")}:</b> ${K.power}</li><li><b>${ka("너무 세게 붙잡으면","과해지면")}:</b> ${K.hurt}</li>
+        <li><b>${ka("알아차리는 신호","일깨우는 신호")}:</b> ${K.sig} — ${ka("'아, 내가 지금 꼭 붙잡고 있구나' 하고 알아차려요.","집착에 빠져들고 있다는 신호입니다.")}</li>
+        <li><b>${ka("살펴볼 버릇","살펴볼 패턴")}:</b> ${K.pat}</li></ul></div>
     <div class="box good"><b>${ka("내 안의 보물(에센스)","본질(에센스)")}: ${K.ess}</b>
       <p style="margin:6px 0 4px">${K.essd}</p>
+      <p style="margin:0 0 6px"><b>${ka("내가 활짝 피어나면","내가 꽃피는 모습(비전)")}:</b> ${K.vis}</p>
       <p class="sub" style="margin:0 0 4px">${ka("에센스는 밖에서 얻는 것이 아니라 처음부터 내 안에 있는 보물이에요. 두려움이 커질 때 이 보물을 떠올리면 붙잡은 손에 힘이 풀리고 마음이 편안해져요.","에센스는 밖에서 얻는 것이 아니라 본래 내 안에 있는 것입니다. 두려움이 올라올 때 에센스를 기억하면 붙잡은 손이 풀리고 시야가 다시 넓어집니다.")}</p>
       <b>${ka("내 안의 보물을 찾는 방법","에센스를 찾는 방법")}</b><ul class="clean">${li(K.find)}</ul></div>`;
 }
@@ -923,6 +1039,7 @@ function studentNav(cur){
   if(f.g) items.push(["guess","선생님 유형 찾기","선생님은 어떤 유형일까?"]);
   if(f.m) items.push(["mind","마음거리 검사","친구들과 마음의 거리"]);
   if(cmpCan(me)) items.push(["cmp","비교 질문","나를 더 알아보기"]);
+  items.push(["inst","마음이 가는 곳","같은 유형, 다른 모습"]);
   return `<nav class="snav noprint">${items.map(([v,l,d])=>`<button class="${cur===v?"on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join("")}</nav>`;
 }
 const clsName = c => { const l=clsLabels()[c]; return l ? l.n : c ? c.replace(/^(\d+)-(\d+)$/,"$1학년 $2반") : "반 미지정"; };
@@ -952,7 +1069,7 @@ const URLC = (()=>{ try{ return (new URLSearchParams(location.search).get("c")||
 const S = fresh();
 function fresh(){ return {view:"home",name:"",feel:{k:null,s:null,r:null},ans:Array(60).fill(0),qi:0,deep:[0,0,0,0],di:0,
   deepOrder:DEEP.map(()=>shuffle([1,2,3,4,5,6,7,8,9])),rec:null,show:0,openType:0,friend:0,teacher:false,from:null,mode:ONLINE&&URLC?"class":null,cls:"",tcls:ONLINE?"":"*",vcls:"",cvFrom:null,
-  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,other:false,cmp:null,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
+  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,other:false,cmp:null,inst:null,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $app = document.getElementById("app");
@@ -1078,10 +1195,15 @@ V.feel = () => `
   ${stepsBar(1)}
   <div class="card">
     <h1>① 느낌 찾기</h1>
-    <p>지금부터 <b>듣기 싫은 말 9가지</b>를 읽어 볼 거예요.<br>누군가 진짜로 나에게 이런 말을 한다고 상상하면서 읽어 보세요.</p>
+    ${AUD==="adult"?`<p>지금부터 <b>듣기 싫은 말 9가지</b>를 읽어 봅니다.<br>누군가 실제로 나에게 이런 말을 한다고 상상하며 읽어 보세요. 소리 내어 읽거나 다른 사람이 읽어 주면 더 잘 느껴집니다.</p>`
+    :S.mode==="class"?`<div class="note"><b>선생님과 함께해요</b><br>
+      이 활동은 <b>선생님이 읽어 주실 때</b> 함께 해요. 혼자 먼저 넘어가지 말고 선생님이 시작하실 때까지 기다려요.<br>
+      선생님이 아홉 가지 말을 실감 나게 읽어 주시면, 눈을 감거나 화면을 보면서 누군가 진짜로 나에게 이런 말을 한다고 상상해요. 한 문장을 들을 때마다 내 몸과 마음이 어떻게 움직이는지 살펴봐요.</div>
+    <p>지금부터 <b>듣기 싫은 말 9가지</b>를 들어 볼 거예요.</p>`
+    :`<p>지금부터 <b>듣기 싫은 말 9가지</b>를 읽어 볼 거예요.<br>누군가 진짜로 나에게 이런 말을 한다고 상상하면서 읽어 보세요. 어른이나 친구가 실감 나게 읽어 주면 더 잘 느껴져요. 혼자라면 소리 내어 읽어 보세요.</p>`}
     <div class="calm">이 말들은 <b>진짜가 아니에요.</b> 내 마음을 알아보기 위한 연습일 뿐이에요.<br>
     먼저 숨을 깊게 들이마시고, 길게 내쉬어요. 머리로 생각하기보다 <b>몸과 마음의 느낌</b>에 귀 기울여요.</div>
-    <div class="qstem">읽었을 때 마음이 가장 크게 움직인 말(가장 듣기 싫은 말) 하나를 골라 주세요.</div>
+    <div class="qstem">${AUD!=="adult"&&S.mode==="class"?"들었을 때":"읽었을 때"} 마음이 가장 크게 움직인 말(가장 듣기 싫은 말) 하나를 골라 주세요.</div>
     ${[0,1,2].map(g=>`<div class="tone">${FEEL_TONE[g]}</div>`+FEEL.filter(f=>f.g===g).map(f=>
       `<button class="opt ${S.feel.k===f.k?"sel":""}" data-act="feel" data-v="${f.k}"><span class="n">${f.k}</span><span>${f.text}</span></button>`).join("")).join("")}
     <div class="row between noprint" style="margin-top:14px">
@@ -1190,6 +1312,32 @@ function typeDetail(t, c){
       <li><b>마음이 편안하고 자라날 때</b> — ${GROWTH[t]}번 유형의 좋은 모습처럼 ${arrowHigh(GROWTH[t])}</li></ul></div>
     <div class="box friend"><b>${ka("친구들과 잘 지내는 팁","관계를 위한 팁")}</b><br>${T.tip}</div>`;
 }
+
+V.inst = () => {
+  const x=S.inst, r=S.rec; if(!x||!r) return V.home();
+  const Q=AUD==="adult"?INST_QA:INST_Q;
+  if(x.i<0) return `
+  <div class="card">
+    <div class="row between"><h1 style="margin:0">${ka("마음이 먼저 가는 곳","본능적 변형 알아보기")}</h1><button class="btn ghost small" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <p>${ka("같은 유형인 친구끼리도 꽤 다르게 보일 때가 있어요. 사람마다 <b>마음이 먼저 가는 곳</b>이 다르기 때문이에요. 여섯 가지 질문에서 평소의 나와 가장 비슷한 것을 골라요.","같은 유형이어도 우세한 본능에 따라 모습이 달라집니다. 여섯 가지 질문에서 평소의 나와 가장 가까운 것을 골라 주세요.")}</p>
+    ${selfWord()}
+    <div class="note">${ka("좋은 답, 나쁜 답은 없어요. 세 가지 마음은 누구에게나 다 있어요.","옳고 그른 답은 없습니다. 세 본능은 누구에게나 모두 있습니다.")}</div>
+    <button class="btn wide" data-act="instgo">시작하기</button>
+  </div>`;
+  const q=Q[x.i], cur=x.p[x.i];
+  return `
+  <div class="card">
+    <div class="row between sub"><span>${ka("마음이 가는 곳","본능 질문")} ${x.i+1} / ${Q.length}</span><button class="linkbtn" data-act="goto" data-v="result">그만하고 내 결과로</button></div>
+    <div class="bar"><i style="width:${(x.i/Q.length*100)}%"></i></div>
+    <div class="qstem">${q.q}</div>
+    ${x.o[x.i].map((v,n)=>`<button class="opt ${cur===v?"sel":""}" data-act="instpick" data-v="${v}"><span class="n">${n+1}</span><span>${q.o[v-1]}</span></button>`).join("")}
+    <button class="opt ${cur===0?"sel":""}" data-act="instpick" data-v="0"><span class="n">?</span><span>${ka("잘 모르겠어요","잘 모르겠어요")}</span></button>
+    <div class="row between noprint" style="margin-top:14px">
+      <button class="btn ghost" data-act="instprev">◀ 이전</button>
+      <button class="btn" data-act="instnext" ${cur===undefined?"disabled":""}>${x.i===Q.length-1?"결과 보기":"다음 ▶"}</button>
+    </div>
+  </div>`;
+};
 
 const cmpVal = (x,i) => i<CMP_Q.length ? x.p[i] : i===CMP_Q.length ? x.s : x.g;
 V.cmp = () => {
@@ -1321,6 +1469,7 @@ V.result = () => {
   </div>
 
   <div id="cmpcard">${cmpCard(r,readonly)}</div>
+  <div id="instcard">${instCard(r,readonly,show)}</div>
 
   <div class="card noprint">
     <h2 style="margin-top:0">${ka("친구들도 알아봐요","다른 사람도 이해해 봐요")}</h2>
@@ -1556,6 +1705,28 @@ function teacherTipInner(type){
     <div class="box friend"><b>선생님이 힘이 나는 말</b><br>${K.say}</div>
     <p class="sub" style="margin-bottom:0">선생님도 우리처럼 여러 모습을 가지고 계세요. 유형은 선생님을 조금 더 이해하기 위한 실마리예요.</p>`;
 }
+// 선생님용: 느낌 찾기를 읽어 주는 방법
+function feelGuideCard(){
+  return `<div class="card noprint">
+    <details><summary style="font-size:1.1rem;font-weight:700;cursor:pointer">느낌 찾기 읽어 주기 (선생님용 안내)</summary>
+    <p>느낌 찾기는 글로 읽기만 하면 잘 와닿지 않아요. 선생님이 <b>그 상황처럼 실감 나게</b> 읽어 주실 때 아이들의 몸과 마음이 반응합니다. 아이들 화면에도 '선생님이 읽어 주실 때 함께 해요'라고 안내됩니다.</p>
+    <div class="box good"><b>읽기 전에</b><ul class="clean">
+      <li>"지금부터 듣는 말은 <b>진짜가 아니에요.</b> 내 마음을 알아보기 위한 연습이에요." 하고 먼저 말해 주세요.</li>
+      <li>함께 숨을 깊게 들이마시고 길게 내쉰 뒤, 눈을 감거나 화면을 보게 해 주세요.</li>
+      <li>"머리로 생각하지 말고, 몸과 마음이 어떻게 움직이는지 느껴 보세요." 하고 안내해 주세요.</li></ul></div>
+    <div class="box"><b>읽어 줄 말</b> <span class="sub">세 묶음마다 표정과 목소리를 바꿔 주세요. 한 문장을 읽고 3~5초 쉬어 주세요.</span>
+      ${[0,1,2].map(g=>`<div class="tone">${FEEL_TONE[g]}</div><ul class="clean">`+FEEL_K.filter(f=>f.g===g).map(f=>`<li><b>${f.k}.</b> ${f.text}</li>`).join("")+`</ul>`).join("")}</div>
+    <div class="box grow"><b>읽어 줄 때</b><ul class="clean">
+      <li>반 전체를 향해 읽고, 한 아이를 바라보며 읽지 않아요.</li>
+      <li>필요하면 두 번 읽어 주세요. 두 번째에는 "가장 듣기 싫었던 말 하나를 마음속으로 골라 보세요." 하고 말해 주세요.</li>
+      <li>다 읽은 뒤 아이들이 화면에서 하나를 고르고, 얼마나 싫었는지와 올라온 느낌을 고르게 해 주세요.</li></ul></div>
+    <div class="box heart"><b>읽은 뒤에</b><ul class="clean">
+      <li>"방금 들은 말은 모두 진짜가 아니에요. 여러분은 그런 사람이 아니에요." 하고 꼭 다시 말해 주세요.</li>
+      <li>함께 숨을 고르고 어깨를 털어 낸 뒤 다음 단계(검사지)로 넘어가요. 앱의 다음 화면에도 마음을 가라앉히는 안내가 나와요.</li>
+      <li>많이 속상해하는 아이가 있으면 따로 마음을 살펴 주세요.</li></ul></div>
+    </details>
+  </div>`;
+}
 const myTShow = () => ONLINE ? !!S.tshow : !!store.get("ennea_tshow",false);
 function cvTeacherBox(){
   const x=S.cvTeacher; if(!x || !TYPES[x.type]) return "";
@@ -1587,6 +1758,7 @@ V.guide = () => {
   if(!T) return `<div class="card center"><p>먼저 선생님의 유형을 골라 주세요.</p><button class="btn ghost" data-act="goto" data-v="teacher">◀ 선생님 모드로</button></div>`;
   const hasCls = ONLINE ? !!S.tcls : true, items = hasCls ? tItems() : [];
   const by={}; items.forEach(x=>(by[x.t]=by[x.t]||[]).push(x.r.name));
+  const byI={}; items.forEach(x=>{ const d=instDom(x.r.inst); if(d.length) (byI[x.t]=byI[x.t]||[]).push(`${esc(x.r.name)}: ${d.map(i=>INST_A[i].s).join("·")}`); });
   const clsTitle = ONLINE ? ((S.tclasses.find(c=>c.code===S.tcls)||{}).name||"") : (S.tcls==="*"?"전체":clsName(S.tcls));
   const order=[1,2,3,4,5,6,7,8,9].filter(c=>c!==T).concat([T]);
   const li=a=>a.map(x=>`<li>${x}</li>`).join("");
@@ -1600,8 +1772,9 @@ V.guide = () => {
     <div class="box grow"><b>아이들을 대할 때 살펴볼 점</b><ul class="clean">${li(TEACH[T].watch)}</ul></div>
     <div class="box heart"><b>${T}번의 두려움과 집착</b>
       <p class="sub" style="margin:6px 0 8px">집착은 나를 성장시키는 동력이 되기도 하지만, 과해지면 스스로를 아프게 하고 시야를 좁게 만듭니다.</p>
-      <ul class="clean"><li><b>두려움:</b> ${TYPES_A[T].fear}</li><li><b>집착:</b> ${CORE_A[T].cling}</li><li><b>동력이 될 때:</b> ${CORE_A[T].power}</li><li><b>과해지면:</b> ${CORE_A[T].hurt}</li></ul></div>
-    <div class="box good"><b>본질(에센스): ${CORE_A[T].ess}</b><p style="margin:6px 0 4px">${CORE_A[T].essd}</p><ul class="clean">${li(CORE_A[T].find)}</ul></div>
+      <ul class="clean"><li><b>두려움:</b> ${TYPES_A[T].fear}</li><li><b>집착:</b> ${CORE_A[T].cling}</li><li><b>동력이 될 때:</b> ${CORE_A[T].power}</li><li><b>과해지면:</b> ${CORE_A[T].hurt}</li><li><b>일깨우는 신호:</b> ${CORE_A[T].sig}</li><li><b>살펴볼 패턴:</b> ${CORE_A[T].pat}</li></ul></div>
+    <div class="box good"><b>본질(에센스): ${CORE_A[T].ess}</b><p style="margin:6px 0 4px">${CORE_A[T].essd}</p><p style="margin:0 0 4px"><b>내가 꽃피는 모습(비전):</b> ${CORE_A[T].vis}</p><ul class="clean">${li(CORE_A[T].find)}</ul></div>
+    ${subtypeBox(T,[],`${T}번의 세 가지 하위유형`)}
     <div class="box friend"><b>아이들과 관계를 만들 때 필요한 말</b><ul class="clean">${li(TWORDS[T])}</ul>
       <span class="sub">집착이 올라올 때 이 말들을 먼저 나에게, 그리고 아이들에게 건네 보세요.</span></div>
   </div>
@@ -1613,7 +1786,11 @@ V.guide = () => {
         <summary style="padding:12px 0;font-size:1.05rem"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${TYPES_K[c].color};margin-right:8px"></span>${c}번 유형의 아이 · ${TYPES_K[c].nick}${c===T?` <span class="tag">나와 같은 유형</span>`:""}${(by[c]||[]).length?` <span class="sub" style="font-weight:400">— ${by[c].map(esc).join(", ")}</span>`:""}</summary>
         <div class="box"><b>이런 아이예요</b><ul class="clean">${li(K.look)}</ul></div>
         <div class="box good"><b>이렇게 대해 주세요</b><ul class="clean">${li(K.how)}</ul></div>
-        <div class="box"><b>이 아이의 두려움 · 집착 · 에센스</b><ul class="clean"><li><b>두려움:</b> ${TYPES_K[c].fear}</li><li><b>집착:</b> ${CORE_K[c].cling}</li><li><b>과해지면:</b> ${CORE_K[c].hurt}</li><li><b>에센스:</b> ${CORE_K[c].ess} — ${CORE_K[c].essd}</li></ul></div>
+        <div class="box"><b>같은 ${c}번인데 다르게 보이는 아이 (하위유형)</b>
+          <ul class="clean">${[1,2,3].map(i=>`<li><b>${INST_A[i].s} · ${SUB[c][i-1].k}</b>${SUB[c][i-1].ct?` <span class="tag">역유형</span>`:""} — ${SUB[c][i-1].d.join(" ")}</li>`).join("")}</ul>
+          ${(byI[c]||[]).length?`<p class="sub" style="margin:4px 0 0">'마음이 먼저 가는 곳' 질문을 한 학생 — ${byI[c].join(", ")}</p>`:""}
+          <span class="sub">하위유형 설명은 어른 기준으로 쓰여 있어요. 아이에게서는 그 방향의 싹으로 보인다고 생각해 주세요.</span></div>
+        <div class="box"><b>이 아이의 두려움 · 집착 · 에센스</b><ul class="clean"><li><b>두려움:</b> ${TYPES_K[c].fear}</li><li><b>집착:</b> ${CORE_K[c].cling}</li><li><b>과해지면:</b> ${CORE_K[c].hurt}</li><li><b>알아차리는 신호:</b> ${CORE_K[c].sig}</li><li><b>에센스:</b> ${CORE_K[c].ess} — ${CORE_K[c].essd}</li><li><b>활짝 피어나면:</b> ${CORE_K[c].vis}</li></ul></div>
         <div class="box heart"><b>${T}번 선생님이 특히 기억할 점</b><ul class="clean">
           ${c===T?`<li>나와 같은 유형이라 아이의 마음을 잘 알 수 있습니다. 다만 같은 약점이 겹치기 쉬우니, 아이에게서 내 모습이 보여 답답할 때는 한 걸음 물러나 바라봐 주세요.</li>`:""}
           ${li(cl)}
@@ -2149,6 +2326,7 @@ function teacherOnline(){
       <button class="btn" style="flex:none" data-act="tnew">반 만들기</button>
     </div>
   </div>
+  ${feelGuideCard()}
   ${teacherTypeCard()}
   ${cur?`<div class="card">
     <h2 style="margin-top:0">${esc(cur.name)} · ${list.length}명</h2>
@@ -2220,6 +2398,7 @@ function teacherLocal(){
     ${tSummary(list, S.tcls==="*"&&classes.length>1)}
     ${S.tcls!=="*"?`<p></p><button class="btn noprint" data-act="classview" data-v="${esc(S.tcls)}">학생들에게 보여 줄 '${esc(title)} 친구들' 화면 열기</button>`:""}
   </div>
+  ${feelGuideCard()}
   ${teacherTypeCard()}
   ${tTable(list, title, `<button class="btn danger small" data-act="tclear">${esc(title)} 결과 모두 삭제</button>`)}
   <div class="card noprint">
@@ -2384,10 +2563,29 @@ const A = {
     const me=meRec(); if(!me) return;
     if(v==="result") return A.openrec(me.id);
     if(v==="cmp"){ A.openrec(me.id); return A.cmpstart(); }
+    if(v==="inst"){ A.openrec(me.id); return A.inststart(); }
     if(S.view!=="classview" || S.vcls!==(me.cls||"")) A.classview(me.cls||"");
     return A.cvtab(v);
   },
   other(){ S.other=!S.other; render(); },
+  inststart(){
+    const r=S.rec; if(!r || S.from) return;
+    S.inst={o:INST_Q.map(()=>shuffle([1,2,3])), p:[], i:-1}; go("inst");
+  },
+  instgo(){ if(S.inst){ S.inst.i=0; render(); window.scrollTo(0,0); } },
+  instpick(v){
+    const x=S.inst; if(!x||x.i<0) return; const i=x.i; x.p[i]=+v; render();
+    setTimeout(()=>{ if(S.view==="inst" && S.inst===x && x.i===i && i<INST_Q.length-1) A.instnext(); },260);
+  },
+  instprev(){ const x=S.inst; if(!x) return; x.i--; render(); window.scrollTo(0,0); },
+  instnext(){
+    const x=S.inst, r=S.rec; if(!x||!r||x.p[x.i]===undefined) return;
+    if(x.i<INST_Q.length-1){ x.i++; render(); window.scrollTo(0,0); return; }
+    r.inst={d:new Date().toISOString().slice(0,10), p:INST_Q.map((_,i)=>x.p[i]||0)}; saveRecord(r); pushSoon(r);
+    S.inst=null; S.show=0; go("result");
+    const el=document.getElementById("instcard"); if(el) el.scrollIntoView();
+    toast(ka("다 했어요. 결과를 살펴봐요","마쳤습니다. 결과를 살펴보세요"));
+  },
   cmpstart(){
     const r=S.rec; if(!cmpCan(r) || S.from) return;
     const c=cmpCands(r);
@@ -2674,6 +2872,10 @@ document.addEventListener("input",e=>{
 });
 
 /* 백업 파일 불러오기 */
+function cleanInst(x){
+  if(!x || !Array.isArray(x.p) || x.p.length!==INST_Q.length || !x.p.every(v=>[0,1,2,3].includes(v))) return null;
+  return {d:String(x.d||"").slice(0,10), p:x.p.slice()};
+}
 function cleanCmp(a){
   const ok=t=>Number.isInteger(t)&&t>=1&&t<=9;
   return (Array.isArray(a)?a:[]).filter(x=>x&&Array.isArray(x.c)&&Array.isArray(x.p)&&x.c.length>=1&&x.c.length<=4&&x.c.every(ok)&&x.p.length===CMP_Q.length&&x.p.every(t=>t===0||ok(t)))
@@ -2686,7 +2888,7 @@ function cleanRecord(r){
   const f=r.feel||{}, k=FEEL.some(x=>x.k===f.k)?f.k:null, s=[1,2,3].includes(+f.s)?+f.s:1, re=[0,1,2,3].includes(+f.r)?+f.r:0;
   const ch=+r.chosen>=1&&+r.chosen<=9?+r.chosen:0;
   return {id:String(r.id||"b"+ans.join("").slice(0,20)+r.name), name:r.name.slice(0,20), date:String(r.date||"").slice(0,10),
-    mode:"class", cls:String(r.cls||"").replace(/[^\w가-힣-]/g,"").slice(0,12), aud:"kid", ans, feel:{k,s,r:re}, deep, chosen:ch, pledge:String(r.pledge||"").slice(0,80), imported:!!r.imported, ...(cleanCmp(r.cmp).length?{cmp:cleanCmp(r.cmp)}:{})};
+    mode:"class", cls:String(r.cls||"").replace(/[^\w가-힣-]/g,"").slice(0,12), aud:"kid", ans, feel:{k,s,r:re}, deep, chosen:ch, pledge:String(r.pledge||"").slice(0,80), imported:!!r.imported, ...(cleanCmp(r.cmp).length?{cmp:cleanCmp(r.cmp)}:{}), ...(cleanInst(r.inst)?{inst:cleanInst(r.inst)}:{})};
 }
 async function restoreFiles(files){
   let added=0, updated=0, bad=0;
@@ -2719,8 +2921,8 @@ function savePNG(r){
     {bg:"#faf3e6",title:"이렇게 하면 더 멋져져요",items:T.grow.map(x=>"• "+x)},
     {bg:"#f1f5f0",title:ka("마음이 건강할 때","건강할 때의 모습"),items:((AUD==="adult"?HEALTH_A:HEALTH_K)[t]||{h:[]}).h.map(x=>"• "+x)},
     {bg:"#f8eeea",title:ka("마음이 지치고 힘들 때","건강하지 않을 때의 모습"),items:((AUD==="adult"?HEALTH_A:HEALTH_K)[t]||{u:[]}).u.map(x=>"• "+x)},
-    {bg:"#f8eeea",title:"내 마음속 이야기",items:["• 바라는 것: "+T.want,"• "+ka("두려운 것","두려움")+": "+T.fear,"• "+ka("꼭 붙잡는 것(집착)","집착")+": "+CK.cling,"• "+ka("힘이 될 때","동력이 될 때")+": "+CK.power,"• "+ka("너무 세게 붙잡으면","과해지면")+": "+CK.hurt]},
-    {bg:"#f1f5f0",title:ka("내 안의 보물(에센스)","본질(에센스)"),items:[CK.ess,CK.essd].concat(CK.find.map(x=>"• "+x))},
+    {bg:"#f8eeea",title:"내 마음속 이야기",items:["• 바라는 것: "+T.want,"• "+ka("두려운 것","두려움")+": "+T.fear,"• "+ka("꼭 붙잡는 것(집착)","집착")+": "+CK.cling,"• "+ka("힘이 될 때","동력이 될 때")+": "+CK.power,"• "+ka("너무 세게 붙잡으면","과해지면")+": "+CK.hurt,"• "+ka("알아차리는 신호","일깨우는 신호")+": "+CK.sig]},
+    {bg:"#f1f5f0",title:ka("내 안의 보물(에센스)","본질(에센스)"),items:[CK.ess,CK.essd,ka("내가 활짝 피어나면","내가 꽃피는 모습")+": "+CK.vis].concat(CK.find.map(x=>"• "+x))},
     {bg:"#f4f0e8",title:"상황에 따라 달라지는 나",items:[
       `• 많이 힘들고 지칠 때: ${STRESS[t]}번 유형의 아쉬운 모습처럼 ${arrowLow(STRESS[t])}`,
       `• 마음이 편안하고 자라날 때: ${GROWTH[t]}번 유형의 좋은 모습처럼 ${arrowHigh(GROWTH[t])}`,
