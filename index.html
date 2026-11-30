@@ -139,6 +139,7 @@ th{font-size:.9rem}
 .chip{background:#eef3ee;border-color:#9fbcae;color:var(--main-d)}
 .chip:hover{background:#dfeae2}
 /* 로그인한 학생용 메뉴 */
+.selfword{margin:14px 0;padding:14px 18px;border-left:5px solid var(--main);background:#f1f5f0;border-radius:0 12px 12px 0;font-family:var(--serif);font-size:1.08rem;font-weight:700;line-height:1.7;color:var(--main-d)}
 .snav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 16px}
 .snav button{padding:13px 8px 11px;border-radius:14px;border:1.5px solid #9fbcae;background:#eef3ee;font:inherit;color:var(--main-d);cursor:pointer;text-align:center;line-height:1.35}
 .snav button:hover{background:#dfeae2}
@@ -596,6 +597,130 @@ function healthBox(t){
 }
 const ka = (k,a) => AUD==="adult" ? a : k;
 
+/* ---------- 비교 질문: 점수가 비슷한 후보 유형들만 놓고 한 번 더 물어본다 (어린이용 CMP_Q / 어른용 CMP_QA) ---------- */
+const SELF_WORD = "자기이해란 자신의 생각, 감정과 행동을 관찰하고 생각하며 수용하는 것이다.";
+const selfWord = () => `<blockquote class="selfword">${SELF_WORD}</blockquote>`;
+const JOURNEY = "이런 질문들을 통해 나를 조금씩 알아가는 거예요. 조금 귀찮을 수 있지만, 정답을 맞히는 시험이 아니라 나를 만나러 가는 여행이에요. 나를 알아가는 여정을 즐겨 보세요.";
+const CMP_Q = [
+ {q:"열심히 준비한 발표를 망쳤어요. 그때 내 마음속에서 가장 크게 들리는 말은?",
+  o:["어디가 틀렸지? 더 꼼꼼하게 했어야 했는데.","나를 응원해 준 사람들이 실망했으면 어떡하지?","사람들이 나를 못하는 아이로 보면 어떡하지? 다음엔 꼭 잘해야 해.","역시 나는 뭔가 부족한가 봐. 이런 내 마음을 아무도 모를 거야.","내가 아직 잘 몰랐구나. 혼자 조용히 다시 알아봐야겠어.","걱정했던 일이 진짜 일어났네. 다음에도 그러면 어쩌지?","에이, 벌써 지난 일이야. 다른 재미있는 걸 생각하자.","분하다! 약한 모습은 보이기 싫어. 다음엔 꼭 이긴다.","괜찮아, 별일 아니야… 그냥 조용히 넘어갔으면 좋겠어."]},
+ {q:"내가 가장 듣고 싶은 말은?",
+  o:["넌 참 바르고 믿음직해. 실수해도 괜찮아.","네가 있어서 정말 고마워. 네가 필요해.","잘하고 있어. 정말 대단해.","너는 정말 특별해. 네 마음 알 것 같아.","넌 아는 게 정말 많구나. 천천히 생각해도 돼.","내가 네 옆에 있을게. 걱정하지 마.","너랑 있으면 정말 재미있어! 하고 싶은 거 해.","네가 있어서 든든해. 네 말이 맞아.","너랑 있으면 마음이 편해. 네 생각도 소중해."]},
+ {q:"아무것도 안 해도 되는 자유 시간이 생겼어요. 내 모습은?",
+  o:["해야 할 일이 남았는지 먼저 떠올라요. 다 끝내야 마음이 편해요.","혼자 있는 친구나 도와줄 사람이 없는지 둘러봐요.","가만히 쉬는 게 좀 불안해요. 뭔가 해내고 있어야 할 것 같아요.","내 기분에 푹 빠져서 상상하거나 그림·글을 끄적여요.","혼자 조용히 좋아하는 것을 파고들어요. 방해받고 싶지 않아요.","믿는 친구 곁에 있어요. 다음에 뭘 준비해야 하는지 확인해요.","뭐 재미있는 거 없나 찾아요. 하고 싶은 게 너무 많아요.","하고 싶은 놀이를 정해서 친구들을 이끌어요.","편안하게 멍하니 있거나, 친구들이 하자는 것을 같이 해요."]},
+ {q:"친구와 생각이 달라서 다투게 됐어요. 나는?",
+  o:["누가 옳은지 따져요. 옳지 않은 것은 그냥 넘어가기 힘들어요.","친구가 나를 싫어하게 될까 봐 먼저 맞춰 주고, 속으로는 서운해요.","빨리 해결하고 하던 일을 계속하고 싶어요. 지는 것처럼 보이기는 싫어요.","마음이 크게 상해요. 내 마음을 몰라주는 것이 가장 속상해요.","말을 줄이고 그 자리를 떠나요. 혼자 생각을 정리하고 싶어요.","이 친구를 계속 믿어도 될지, 누구 편에 서야 할지 걱정돼요.","무거운 분위기가 싫어서 농담을 하거나 다른 이야기로 넘겨요.","물러서지 않고 내 생각을 세게 말해요.","다투는 게 싫어서 '그래, 네 말대로 하자' 하고 넘어가요."]},
+ {q:"내가 가장 피하고 싶은 것은?",
+  o:["잘못하거나 틀리는 것","아무도 나를 필요로 하지 않는 것","실패해서 못하는 사람으로 보이는 것","남들과 똑같은 평범한 사람으로 보이는 것","아무것도 모르는 채로 사람들 앞에 서는 것","믿을 사람 없이 혼자 남겨지는 것","지루하고 답답하게 꼼짝 못 하는 것","약해 보이거나 남이 시키는 대로만 하는 것","사람들과 다투어 사이가 멀어지는 것"]},
+ {q:"내가 무언가를 열심히 하는 진짜 까닭은?",
+  o:["제대로, 바르게 해야 마음이 편해서","누군가에게 도움이 되고 고맙다는 말을 듣고 싶어서","잘 해내서 인정받고 싶어서","나만의 것을 표현하고 싶어서","궁금한 것을 제대로 알고 싶어서","나중에 문제가 생기지 않게 미리 준비하려고","재미있고 신나서","내 힘으로 해내고, 내가 정한 대로 하고 싶어서","다들 하니까, 분위기를 깨고 싶지 않아서"]},
+ {q:"많이 지치고 힘든 날, 나는?",
+  o:["작은 것에도 짜증이 나고, 나도 남도 못마땅해요.","'내가 이렇게 해 줬는데…' 하고 서운한 마음이 올라와요.","쉬지 못하고 더 바쁘게 움직이다가 갑자기 멍해져요.","기분이 가라앉아 혼자 있고 싶고, 아무도 나를 모른다고 느껴요.","방에 들어가 혼자 있어요. 말도 하기 싫어요.","걱정이 꼬리에 꼬리를 물어요. 자꾸 확인하고 싶어요.","힘든 걸 잊으려고 더 재미있는 것을 찾아요.","목소리가 커지고 화를 내요.","아무것도 하기 싫고 미루기만 해요."]}
+];
+const JOURNEY_A = "이런 질문들을 통해 나를 조금씩 알아가게 됩니다. 조금 번거로울 수 있지만, 정답을 맞히는 시험이 아니라 나를 만나러 가는 여정입니다. 나를 알아가는 여정을 즐겨 보세요.";
+const CMP_QA = [
+ {q:"공들여 준비한 일이 기대만큼 되지 않았습니다. 그때 마음속에서 가장 크게 들리는 말은?",
+  o:["어디가 잘못됐지? 더 철저하게 했어야 했는데.","나를 믿고 도와준 사람들이 실망했으면 어쩌지?","무능해 보이면 안 되는데. 다음엔 반드시 만회해야 해.","역시 나는 뭔가 부족해. 이 마음을 누가 알까.","내가 충분히 알지 못했구나. 혼자 다시 분석해 봐야겠다.","우려하던 일이 결국 일어났네. 다음에도 이러면 어쩌지?","이미 지난 일이야. 다른 가능성을 찾아보자.","분하다. 약한 모습은 보이지 않겠어. 다음엔 내가 주도한다.","괜찮아, 큰일 아니야… 조용히 지나갔으면 좋겠다."]},
+ {q:"내가 가장 듣고 싶은 말은?",
+  o:["당신은 참 바르고 믿을 만해요. 실수해도 괜찮아요.","당신이 있어서 정말 고마워요. 당신이 필요해요.","잘하고 있어요. 정말 대단해요.","당신은 참 특별해요. 그 마음 이해해요.","깊이 알고 계시네요. 천천히 생각하고 말해 줘도 돼요.","제가 함께할게요. 걱정하지 마세요.","당신과 있으면 즐거워요. 하고 싶은 대로 해 보세요.","당신이 있어서 든든해요. 당신 말이 맞아요.","당신과 있으면 편안해요. 당신 생각도 소중해요."]},
+ {q:"아무 일정 없는 하루가 생겼습니다. 내 모습은?",
+  o:["미뤄 둔 할 일이 먼저 떠오릅니다. 다 끝내야 마음이 편합니다.","챙겨야 할 사람, 연락할 사람이 먼저 떠오릅니다.","가만히 쉬는 것이 불안합니다. 뭔가 성과 있는 일을 하고 있어야 할 것 같습니다.","내 감정에 깊이 머물며 음악이나 글, 분위기 속에 잠깁니다.","혼자 조용히 관심 있는 것을 파고듭니다. 방해받고 싶지 않습니다.","앞으로 생길 일을 미리 점검하고 준비해 둡니다.","새롭고 재미있는 계획을 여러 개 떠올립니다.","하고 싶은 것을 바로 정해 밀고 나갑니다. 사람들을 불러 모으기도 합니다.","편안하게 늘어져 있거나, 누가 하자는 것을 따라갑니다."]},
+ {q:"가까운 사람과 의견이 부딪쳤습니다. 나는?",
+  o:["무엇이 옳은지 따집니다. 옳지 않은 것은 넘어가기 어렵습니다.","관계가 상할까 봐 먼저 맞춰 주고, 속으로는 서운합니다.","빨리 정리하고 하던 일로 돌아가고 싶습니다. 지는 것처럼 보이기는 싫습니다.","깊이 상처받습니다. 내 마음을 몰라주는 것이 가장 아픕니다.","말을 줄이고 자리를 피합니다. 혼자 생각을 정리하고 싶습니다.","이 사람을 계속 믿어도 될지, 속뜻이 무엇인지 자꾸 헤아립니다.","무거운 분위기가 싫어 농담을 하거나 화제를 돌립니다.","물러서지 않고 내 입장을 분명하고 강하게 말합니다.","갈등이 싫어서 '그래, 그렇게 하자' 하고 넘어갑니다."]},
+ {q:"내가 가장 피하고 싶은 것은?",
+  o:["잘못하거나 흠이 있는 사람이 되는 것","누구에게도 필요하지 않은 사람이 되는 것","실패해서 무능한 사람으로 보이는 것","아무 특별함 없는 평범한 사람이 되는 것","아는 것 없이, 준비 없이 사람들 앞에 서는 것","기댈 곳 없이 혼자 남겨지는 것","지루함과 고통 속에 갇혀 꼼짝 못 하는 것","약해 보이거나 남에게 통제당하는 것","갈등으로 사람들과 멀어지는 것"]},
+ {q:"내가 무언가를 열심히 하는 진짜 까닭은?",
+  o:["제대로, 올바르게 해야 마음이 편해서","누군가에게 도움이 되고 고맙다는 말을 듣고 싶어서","성과를 내서 인정받고 싶어서","나만의 의미와 색깔을 표현하고 싶어서","제대로 이해하고 알고 싶어서","나중에 문제가 생기지 않도록 대비하려고","재미있고 설레서","내 힘으로 해내고, 내가 정한 대로 이끌고 싶어서","다들 하니까, 분위기를 깨고 싶지 않아서"]},
+ {q:"많이 지치고 힘든 날, 나는?",
+  o:["사소한 것에도 날이 서고, 나도 남도 못마땅합니다.","'내가 이렇게까지 했는데…' 하는 서운함이 올라옵니다.","쉬지 못하고 더 바쁘게 움직이다가 갑자기 멍해집니다.","기분이 가라앉아 혼자 있고 싶고, 아무도 나를 모른다고 느낍니다.","혼자만의 공간으로 들어갑니다. 말도 하고 싶지 않습니다.","걱정이 꼬리를 물고, 자꾸 확인하게 됩니다.","힘든 것을 잊으려고 더 즐거운 일을 찾습니다.","목소리가 커지고 화를 냅니다.","아무것도 하기 싫어 미루기만 합니다."]}
+];
+/* ---------- 힘들 때(스트레스 방향) · 편안할 때(통합 방향) ---------- */
+// 어린이용 보기: 각 유형의 아쉬운 모습 / 좋은 모습을 '그날의 나'로 고를 수 있게 쓴 문장
+const LOW_KP = [null,"작은 것까지 따지고 짜증을 냈어요. 다 못마땅했어요.","'내가 이렇게 해 줬는데' 하며 서운해하고 자꾸 참견했어요.","쉬지 않고 더 바쁘게 움직이고, 잘 보이려고 애썼어요.","기분이 푹 가라앉아 혼자 속상해했어요. 아무도 내 마음을 모르는 것 같았어요.","혼자 틀어박혀 말이 없어졌어요. 아무도 만나기 싫었어요.","걱정이 자꾸 커지고, 사람들을 의심하게 됐어요.","이것저것 벌이기만 하고 산만해졌어요. 가만히 있지 못했어요.","목소리가 커지고 화를 냈어요. 내 마음대로 하려고 했어요.","멍해지고 아무것도 하기 싫어서 할 일을 미뤘어요."];
+const HIGH_KP = [null,"차분하게 옳은 일을 해냈어요. 해야 할 일을 끝까지 바르게 했어요.","따뜻하게 친구 마음을 살피고 먼저 도와줬어요.","자신 있게 목표를 정하고 힘차게 해냈어요.","내 마음을 솔직하고 아름답게 표현했어요. 내 느낌을 잘 알았어요.","차분히 관찰하고 깊이 생각했어요. 한 가지에 푹 빠져 집중했어요.","친구를 믿고 함께 힘을 모았어요. 맡은 일을 든든하게 해냈어요.","밝고 즐겁게 새로운 것을 해 봤어요. 재미있는 생각이 샘솟았어요.","용기 있게 앞장서고 당당하게 내 생각을 말했어요.","느긋하고 편안하게 모두와 잘 지냈어요. 마음이 넓어졌어요."];
+// 어른용: 보기와 유형 설명에 함께 쓴다
+const LOW_A = [null,"사소한 것까지 따지고 비판적이 됩니다. 모든 것이 못마땅합니다.","'내가 이만큼 했는데' 하는 서운함에 간섭하고 매달립니다.","쉬지 못하고 일과 성과에 매달립니다. 어떻게 보일지에 신경이 쏠립니다.","우울하게 가라앉아 혼자 상처를 곱씹습니다. 아무도 나를 이해하지 못한다고 느낍니다.","사람들에게서 물러나 혼자 틀어박힙니다. 말수가 줄고 차가워집니다.","불안과 걱정이 커지고, 사람과 상황을 의심하며 거듭 확인합니다.","이것저것 벌이며 산만해집니다. 한곳에 머물지 못합니다.","목소리가 커지고 화를 냅니다. 내 뜻대로 밀어붙이려 합니다.","멍해지고 무기력해져 할 일을 미룹니다."];
+const HIGH_A = [null,"차분하고 공정하게, 해야 할 일을 원칙 있게 해냅니다.","조건 없이 따뜻하게 사람을 살피고 마음을 나눕니다.","목표를 세우고 자신 있게, 활기차게 일을 해냅니다.","자신의 감정을 깊이 알아차리고 진솔하게 표현합니다.","차분히 관찰하고 깊이 집중해 통찰을 얻습니다.","사람들을 믿고 협력하며 맡은 일을 든든하게 해냅니다.","밝고 즐겁게 새로운 것을 시도합니다. 아이디어가 샘솟습니다.","자신 있게 결단하고 앞장서 이끕니다. 생각을 당당히 말합니다.","여유롭고 평온하게 사람들을 품습니다. 마음이 넓어집니다."];
+const arrowLow = n => AUD==="adult" ? LOW_A[n] : TYPES_K[n].low;
+const arrowHigh = n => AUD==="adult" ? HIGH_A[n] : TYPES_K[n].high;
+const ARROW_Q = () => AUD==="adult"
+  ? ["최근 몹시 지치고 스트레스가 컸던 때를 떠올려 보세요. 그때 나는 어떤 모습에 가까웠나요?","마음이 편안하고 일이 잘 풀리던 때를 떠올려 보세요. 그때 나는 어떤 모습에 가까웠나요?"]
+  : ["최근에 아주 힘들고 지쳤던 날을 떠올려 보세요. 그날 나는 어떤 모습이었나요?","마음이 아주 편안하고 뭐든 잘 풀리던 날을 떠올려 보세요. 그날 나는 어떤 모습이었나요?"];
+// 아홉 점 그림 위에 한 유형의 두 방향을 화살표로 그린다
+function arrowSVG(t){
+  const P=n=>{ const a=(n%9)*40*Math.PI/180; return [100+70*Math.sin(a),100-70*Math.cos(a)]; };
+  const pts=a=>a.map(n=>P(n).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const arrow=(to,col,id)=>{ const [x1,y1]=P(t),[x2,y2]=P(to),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;
+    return `<line x1="${(x1+ux*11).toFixed(1)}" y1="${(y1+uy*11).toFixed(1)}" x2="${(x2-ux*16).toFixed(1)}" y2="${(y2-uy*16).toFixed(1)}" stroke="${col}" stroke-width="3.4" stroke-linecap="round" marker-end="url(#${id})"/>`; };
+  const SC="#b9553f", GC="#2f6d57", st=STRESS[t], gr=GROWTH[t];
+  const head=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`;
+  return `<div style="text-align:center;margin:8px 0 2px">
+    <svg viewBox="0 0 200 200" width="210" height="210" role="img" aria-label="${t}번은 힘들 때 ${st}번 쪽으로, 편안할 때 ${gr}번 쪽으로 움직여요" style="max-width:100%">
+      <defs>${head("ah-s",SC)}${head("ah-g",GC)}</defs>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#ded6c8" stroke-width="1.2"/>
+      <polygon points="${pts([3,6,9])}" fill="none" stroke="#e4ddd0" stroke-width="1.2"/>
+      <polygon points="${pts([1,4,2,8,5,7])}" fill="none" stroke="#e4ddd0" stroke-width="1.2"/>
+      ${arrow(st,SC,"ah-s")}${arrow(gr,GC,"ah-g")}
+      ${[1,2,3,4,5,6,7,8,9].map(n=>{ const [x,y]=P(n), me=n===t, col=n===st?SC:n===gr?GC:"#b9afa2";
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${me?11:9.5}" fill="${me?TYPES_K[t].color:"#fffdf9"}" stroke="${me?TYPES_K[t].color:col}" stroke-width="${n===st||n===gr?2.4:1.2}"/>
+          <text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${me?"#fff":"#2b2724"}">${n}</text>`; }).join("")}
+    </svg>
+    <div class="sub" style="line-height:1.7"><b style="color:${SC}">→ ${ka("힘들 때","스트레스를 받을 때")} ${st}번 쪽</b> &nbsp; <b style="color:${GC}">→ ${ka("편안할 때","편안하고 성장할 때")} ${gr}번 쪽</b></div></div>`;
+}
+// 비교 질문 끝의 두 장면을 후보 유형의 방향과 맞춰 본다
+function arrowHint(r, run, readonly){
+  if(run.s===undefined || run.g===undefined) return "";
+  const TT=r.aud==="adult"?TYPES_A:TYPES_K, k=(x,y)=>r.aud==="adult"?y:x;
+  if(!run.s && !run.g) return `<div style="margin-top:12px"><b>${k("힘들 때와 편안할 때의 힌트","스트레스·통합 방향 힌트")}</b><p style="margin:6px 0 0">${k("두 장면을 고르기 어려웠군요. 힘들 때의 내 모습은 스스로 잘 안 보일 수 있어요. 가족이나 선생님께 '내가 힘들 때 어때 보여요?' 하고 물어봐도 좋아요.","두 장면을 고르기 어려우셨군요. 지쳤을 때의 내 모습은 스스로 잘 보이지 않을 수 있습니다. 가까운 사람에게 물어보는 것도 도움이 됩니다.")}</p></div>`;
+  const mark=(pick,dir,t)=> !pick ? "?" : pick===dir ? "○" : pick===t ? "△" : "–";
+  const rows=run.c.map(t=>({t,s:mark(run.s,STRESS[t],t),g:mark(run.g,GROWTH[t],t)}));
+  const both=rows.filter(x=>x.s==="○"&&x.g==="○").map(x=>x.t), one=rows.filter(x=>(x.s==="○")!==(x.g==="○")).map(x=>x.t);
+  const u=[1,2,3,4,5,6,7,8,9].find(n=>STRESS[n]===run.s&&GROWTH[n]===run.g), out=u&&!run.c.includes(u)?u:0;
+  const nm=a=>a.map(t=>`${t}번 ${TT[t].nick}`).join(", ");
+  const msg = both.length ? k(`힘들 때와 편안할 때의 모습이 모두 <b>${nm(both)}</b>의 방향과 닮았어요. 설명의 '상황에 따라 달라지는 나'를 읽어 보세요.`,`스트레스를 받을 때와 편안할 때의 모습이 모두 <b>${nm(both)}</b>의 방향과 닮았습니다. 설명의 '상황에 따라 달라지는 나'를 읽어 보세요.`)
+    : one.length ? k(`<b>${nm(one)}</b>의 방향과 한 가지가 닮았어요. 다른 한 가지는 어땠는지 다시 떠올려 보세요.`,`<b>${nm(one)}</b>의 방향과 한 가지가 닮았습니다. 다른 한 가지는 어땠는지 다시 떠올려 보세요.`)
+    : k("고른 두 장면은 후보 유형들의 방향과 딱 맞지는 않았어요. 괜찮아요, 힌트일 뿐이에요.","고른 두 장면은 후보 유형들의 방향과 꼭 맞지는 않았습니다. 힌트일 뿐이니 괜찮습니다.");
+  return `<div style="margin-top:12px"><b>${k("힘들 때와 편안할 때의 힌트","스트레스·통합 방향 힌트")}</b>
+    <ul class="clean">${rows.map(x=>`<li><b>${x.t}번 ${TT[x.t].nick}</b> — ${k("힘들 때","스트레스 때")} ${x.s} · ${k("편안할 때","편안할 때")} ${x.g}</li>`).join("")}</ul>
+    <p class="sub" style="margin:2px 0 6px">${k("○ 그 유형이 움직이는 방향과 같아요 · △ 그 유형 자신의 모습이에요 · – 달라요 · ? 고르지 않았어요","○ 그 유형이 움직이는 방향과 같음 · △ 그 유형 자신의 모습 · – 다름 · ? 고르지 않음")}</p>
+    <p style="margin:0">${msg}${out?k(` 두 장면을 함께 보면 <b>${out}번 ${TT[out].nick}</b>의 방향과 닮았어요. 후보에는 없었지만 ${out}번 설명도 읽어 보세요.`,` 두 장면을 함께 보면 <b>${out}번 ${TT[out].nick}</b>의 방향과 닮았습니다. 후보에는 없었지만 ${out}번 설명도 읽어 보세요.`):""}</p>
+    ${out&&!readonly?`<div class="row" style="margin-top:8px"><button class="chip" data-act="show" data-v="${out}">${out}번 설명 보기</button></div>`:""}
+    <p class="sub" style="margin:8px 0 0">${k("힘들 때의 내 모습은 스스로 잘 안 보일 수 있어요. 가족이나 선생님께 '내가 힘들 때 어때 보여요?' 하고 물어봐도 좋아요.","지쳤을 때의 내 모습은 스스로 잘 보이지 않을 수 있습니다. 가까운 사람에게 물어보는 것도 도움이 됩니다.")}</p></div>`;
+}
+// 후보: 내가 고른 유형 + 추천 1~3순위
+function cmpCands(r){ const c=calc(r); return [...new Set([r.chosen||0,...c.rank.slice(0,3)].filter(Boolean))]; }
+const cmpCan = r => !!r;
+function cmpCount(run){ const n={}; run.c.forEach(t=>n[t]=0); run.p.forEach(t=>{ if(t && n[t]!==undefined) n[t]++; }); return n; }
+function cmpSummary(r, readonly){
+  const runs=(r.cmp||[]); if(!runs.length) return "";
+  const TT=r.aud==="adult"?TYPES_A:TYPES_K, k=(x,y)=>r.aud==="adult"?y:x;
+  return runs.slice().reverse().map((run,i)=>{
+    const n=cmpCount(run), max=Math.max(...run.c.map(t=>n[t])), tops=run.c.filter(t=>n[t]===max&&max>0), none=run.p.filter(t=>!t).length;
+    return `<div class="box"><b>${esc(run.d)} 비교 질문</b>${i===0&&runs.length>1?` <span class="tag">가장 최근</span>`:""}
+      ${run.c.map(t=>hbar(`${t}번 ${TT[t].nick}`,n[t],CMP_Q.length,TT[t].color)).join("")}
+      ${none?`<p class="sub" style="margin:4px 0 0">'잘 모르겠어요'를 고른 질문 ${none}개</p>`:""}
+      ${i===0?`<p style="margin:8px 0 0">${!tops.length?k("이번에는 고르기 어려웠군요. 괜찮아요. 며칠 뒤에 다시 해 보면 달라질 수 있어요.","이번에는 고르기 어려우셨군요. 괜찮습니다. 며칠 뒤에 다시 해 보면 달라질 수 있습니다.")
+        :tops.length>1?`<b>${tops.map(t=>t+"번").join(", ")}</b>이 비슷하게 나왔${k("어요","습니다")}. 두 유형의 설명에서 '두려움과 집착'을 다시 읽고, 더 '나 같다'고 느껴지는 쪽을 살펴보세요.`
+        :`비교 질문에서는 <b>${tops[0]}번 ${TT[tops[0]].nick}</b>을 가장 많이 골랐${k("어요","습니다")}. 설명을 읽어 보고 정말 나와 가까운지 느껴 보세요.`}</p>
+        ${readonly?"":`<div class="row" style="margin-top:8px">${run.c.map(t=>`<button class="chip" data-act="show" data-v="${t}">${t}번 설명 보기</button>`).join("")}</div>`}`:""}
+      ${i===0?arrowHint(r,run,readonly):""}
+    </div>`; }).join("");
+}
+function cmpCard(r, readonly){
+  if(!cmpCan(r)) return "";
+  const has=(r.cmp||[]).length;
+  if(readonly) return has?`<div class="card"><h2 style="margin-top:0">비교 질문 결과</h2>${cmpSummary(r,true)}</div>`:"";
+  return `<div class="card noprint">
+    <h2 style="margin-top:0">나를 더 알아보기 — 비교 질문</h2>
+    <p>${ka("추천 순위가 높게 나온 유형들만 놓고, 일곱 가지 상황에서 어느 쪽이 더 '나 같은지' 한 번 더 골라 봐요. 마지막에는 아주 힘들었던 날과 아주 편안했던 날의 내 모습도 떠올려 봐요. 4분쯤 걸려요.","추천 순위가 높게 나온 유형들만 놓고, 일곱 가지 상황에서 어느 쪽이 더 '나 같은지' 한 번 더 골라 봅니다. 마지막에는 몹시 지쳤을 때와 편안했을 때의 내 모습도 떠올려 봅니다. 4분쯤 걸립니다.")}</p>
+    ${selfWord()}
+    <div class="calm">${ka(JOURNEY,JOURNEY_A)}</div>
+    ${cmpSummary(r,false)}
+    <button class="btn" style="margin-top:10px" data-act="cmpstart">${has?"비교 질문 다시 해 보기":"비교 질문 시작하기"}</button>
+    ${has?`<p class="sub" style="margin-bottom:0">${ka("날마다 마음이 조금씩 달라요. 다른 날 다시 해 보고 비교해 보면 나를 더 잘 알 수 있어요.","날마다 마음이 조금씩 다릅니다. 다른 날 다시 해 보고 비교하면 나를 더 잘 알 수 있습니다.")}</p>`:""}
+  </div>`;
+}
+
 /* ---------- 두려움 · 집착 · 에센스 (유형별) ---------- */
 // cling: 꼭 붙잡는 것(집착) / power: 힘이 될 때 / hurt: 과해지면 / ess·essd: 에센스 / find: 에센스를 찾는 방법
 const CORE_K = {
@@ -797,6 +922,7 @@ function studentNav(cur){
   const items=[["result","내 유형","내 검사 결과 보기"],["friends","친구들 유형","우리 반 친구들 보기"]];
   if(f.g) items.push(["guess","선생님 유형 찾기","선생님은 어떤 유형일까?"]);
   if(f.m) items.push(["mind","마음거리 검사","친구들과 마음의 거리"]);
+  if(cmpCan(me)) items.push(["cmp","비교 질문","나를 더 알아보기"]);
   return `<nav class="snav noprint">${items.map(([v,l,d])=>`<button class="${cur===v?"on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join("")}</nav>`;
 }
 const clsName = c => { const l=clsLabels()[c]; return l ? l.n : c ? c.replace(/^(\d+)-(\d+)$/,"$1학년 $2반") : "반 미지정"; };
@@ -826,7 +952,7 @@ const URLC = (()=>{ try{ return (new URLSearchParams(location.search).get("c")||
 const S = fresh();
 function fresh(){ return {view:"home",name:"",feel:{k:null,s:null,r:null},ans:Array(60).fill(0),qi:0,deep:[0,0,0,0],di:0,
   deepOrder:DEEP.map(()=>shuffle([1,2,3,4,5,6,7,8,9])),rec:null,show:0,openType:0,friend:0,teacher:false,from:null,mode:ONLINE&&URLC?"class":null,cls:"",tcls:ONLINE?"":"*",vcls:"",cvFrom:null,
-  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,other:false,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
+  aud:"kid",ccode:URLC,tok:null,tname:"",tclasses:[],tlist:[],tform:"login",cvOnline:false,cvList:null,cvMsg:"",tadmin:false,tnote:"",tpwform:false,adm:null,atemp:null,found:null,retake:false,reuseId:null,pin:"",ttype:0,ttypeEdit:false,forTeacher:false,tshow:false,cvTeacher:null,cvTab:"friends",gv:null,gvErr:"",gpick:0,gtext:"",gedit:false,cvGuessTab:false,cvMindTab:false,other:false,cmp:null,mv:null,mvErr:"",md:{},mRound:0,mSub:"all",muSel:"",muShow:{near:1,far:1,want:0}}; }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $app = document.getElementById("app");
@@ -917,6 +1043,7 @@ ${S.mode==="class"?`
     <h1>나를 알아가는<br class="mo"> 에니어그램 여행</h1>
     <p class="lead">아홉 가지 성격 유형으로<br class="mo"> 나의 마음을 살펴봅니다.<br>결과보다, 호기심을 가지고<br>내 마음을 들여다보는<br class="mo"> 과정이 더 소중합니다.</p>
   </header>
+  ${selfWord()}
   ${me?`<div class="card">
     <div class="row between"><div><h2 style="margin:0">${esc(me.name)} 님, 반가워요</h2><span class="sub">${esc(clsName(me.cls||""))} · 로그인되어 있어요</span></div>
       <button class="btn ghost small" data-act="sout">로그아웃</button></div>
@@ -1058,11 +1185,44 @@ function typeDetail(t, c){
     ${healthBox(t)}
     ${coreBox(t)}
     ${extra}
-    <div class="box"><b>상황에 따라 달라지는 나</b><ul class="clean">
-      <li><b>많이 힘들고 지칠 때</b> — ${STRESS[t]}번 유형의 아쉬운 모습처럼 ${TYPES[STRESS[t]].low}</li>
-      <li><b>마음이 편안하고 자라날 때</b> — ${GROWTH[t]}번 유형의 좋은 모습처럼 ${TYPES[GROWTH[t]].high}</li></ul></div>
+    <div class="box"><b>상황에 따라 달라지는 나</b>${arrowSVG(t)}<ul class="clean">
+      <li><b>많이 힘들고 지칠 때</b> — ${STRESS[t]}번 유형의 아쉬운 모습처럼 ${arrowLow(STRESS[t])}</li>
+      <li><b>마음이 편안하고 자라날 때</b> — ${GROWTH[t]}번 유형의 좋은 모습처럼 ${arrowHigh(GROWTH[t])}</li></ul></div>
     <div class="box friend"><b>${ka("친구들과 잘 지내는 팁","관계를 위한 팁")}</b><br>${T.tip}</div>`;
 }
+
+const cmpVal = (x,i) => i<CMP_Q.length ? x.p[i] : i===CMP_Q.length ? x.s : x.g;
+V.cmp = () => {
+  const x=S.cmp, r=S.rec; if(!x||!r) return V.home();
+  if(x.i<0) return `
+  <div class="card">
+    <div class="row between"><h1 style="margin:0">비교 질문</h1><button class="btn ghost small" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <p>검사에서 <b>${esc(r.name)}</b>${ka(" 친구와"," 님과")} 가깝게 나온 유형은 <b>${x.c.map(t=>`${t}번 ${TYPES[t].nick}`).join(", ")}</b>${ka("이에요","입니다")}.</p>
+    <p>${ka("이제 일곱 가지 상황을 하나씩 보여 줄게요. 보기 중에서 <b>평소의 나와 가장 비슷한 것</b>을 골라요. 되고 싶은 모습이 아니라, 지금까지 가장 자연스러웠던 내 모습을 떠올려요.","이제 일곱 가지 상황을 하나씩 보여 드립니다. 보기 중에서 <b>평소의 나와 가장 비슷한 것</b>을 골라 주세요. 되고 싶은 모습이 아니라, 지금까지 가장 자연스러웠던 내 모습을 떠올려 주세요.")}</p>
+    ${selfWord()}
+    <div class="calm">${ka(JOURNEY,JOURNEY_A)}</div>
+    <div class="note">${ka("마지막 두 질문은 아주 힘들었던 날과 아주 편안했던 날의 내 모습을 묻는 질문이에요. 어느 것도 나 같지 않으면 '잘 모르겠어요'를 골라도 괜찮아요.","마지막 두 질문은 몹시 지쳤을 때와 편안했을 때의 내 모습을 묻습니다. 어느 것도 나 같지 않으면 '잘 모르겠어요'를 골라도 괜찮습니다.")}</div>
+    <button class="btn wide" data-act="cmpgo">시작하기</button>
+  </div>`;
+  const NQ=CMP_Q.length, N=NQ+2, arrow=x.i>=NQ, cur=cmpVal(x,x.i);
+  const q = arrow ? {q:ARROW_Q()[x.i-NQ]} : (AUD==="adult"?CMP_QA:CMP_Q)[x.i];
+  const opts = arrow ? x.ao[x.i-NQ] : x.o[x.i];
+  const text = t => arrow ? (x.i===NQ ? (AUD==="adult"?LOW_A:LOW_KP)[t] : (AUD==="adult"?HIGH_A:HIGH_KP)[t]) : q.o[t-1];
+  return `
+  <div class="card">
+    <div class="row between sub"><span>비교 질문 ${x.i+1} / ${N}</span><button class="linkbtn" data-act="goto" data-v="result">그만하고 내 결과로</button></div>
+    <div class="bar"><i style="width:${(x.i/N*100)}%"></i></div>
+    <div class="qstem">${q.q}</div>
+    <p class="sub">${arrow?ka("이번에는 아홉 가지 모습이 모두 나와요. 그날의 나와 가장 비슷한 것 하나를 골라요.","이번에는 아홉 가지 모습이 모두 나옵니다. 그때의 나와 가장 가까운 것 하나를 골라 주세요.")
+      :ka("평소의 나와 가장 비슷한 것 하나를 골라요.","평소의 나와 가장 비슷한 것 하나를 골라 주세요.")}</p>
+    ${opts.map((t,n)=>`<button class="opt ${cur===t?"sel":""}" data-act="cmppick" data-v="${t}"><span class="n">${n+1}</span><span>${text(t)}</span></button>`).join("")}
+    <button class="opt ${cur===0?"sel":""}" data-act="cmppick" data-v="0"><span class="n">?</span><span>${arrow?ka("잘 모르겠어요 · 잘 떠오르지 않아요","잘 모르겠어요 · 잘 떠오르지 않습니다"):ka("잘 모르겠어요 · 어느 것도 나 같지 않아요","잘 모르겠어요 · 어느 것도 나 같지 않습니다")}</span></button>
+    <div class="row between noprint" style="margin-top:14px">
+      <button class="btn ghost" data-act="cmpprev">◀ 이전</button>
+      <button class="btn" data-act="cmpnext" ${cur===undefined||cur===null?"disabled":""}>${x.i===N-1?"결과 보기":"다음 ▶"}</button>
+    </div>
+  </div>`;
+};
 
 V.result = () => {
   const r=S.rec, c=calc(r), fin=r.chosen||c.top, show=S.show||fin, T=TYPES[show];
@@ -1159,6 +1319,8 @@ V.result = () => {
       후보 순서는 여기에 느낌 찾기(아주 싫었으면 +6, 조금이면 +3, 올라온 느낌과 같은 중심 유형 +2)와 마음 질문(고를 때마다 +2)을 더해서 정했어요.</p>
     </details>
   </div>
+
+  <div id="cmpcard">${cmpCard(r,readonly)}</div>
 
   <div class="card noprint">
     <h2 style="margin-top:0">${ka("친구들도 알아봐요","다른 사람도 이해해 봐요")}</h2>
@@ -2221,10 +2383,33 @@ const A = {
   snav(v){
     const me=meRec(); if(!me) return;
     if(v==="result") return A.openrec(me.id);
+    if(v==="cmp"){ A.openrec(me.id); return A.cmpstart(); }
     if(S.view!=="classview" || S.vcls!==(me.cls||"")) A.classview(me.cls||"");
     return A.cvtab(v);
   },
   other(){ S.other=!S.other; render(); },
+  cmpstart(){
+    const r=S.rec; if(!cmpCan(r) || S.from) return;
+    const c=cmpCands(r);
+    S.cmp={c, o:CMP_Q.map(()=>shuffle(c.slice())), p:[], i:-1, ao:[shuffle([1,2,3,4,5,6,7,8,9]),shuffle([1,2,3,4,5,6,7,8,9])]}; go("cmp");
+  },
+  cmpgo(){ if(S.cmp){ S.cmp.i=0; render(); window.scrollTo(0,0); } },
+  cmppick(v){
+    const x=S.cmp; if(!x||x.i<0) return; const i=x.i, NQ=CMP_Q.length;
+    if(i<NQ) x.p[i]=+v; else if(i===NQ) x.s=+v; else x.g=+v;
+    render();
+    setTimeout(()=>{ if(S.view==="cmp" && S.cmp===x && x.i===i && i<NQ+1) A.cmpnext(); },260);
+  },
+  cmpprev(){ const x=S.cmp; if(!x) return; x.i--; render(); window.scrollTo(0,0); },
+  cmpnext(){
+    const x=S.cmp, r=S.rec; if(!x||!r||cmpVal(x,x.i)===undefined) return;
+    if(x.i<CMP_Q.length+1){ x.i++; render(); window.scrollTo(0,0); return; }
+    const run={d:new Date().toISOString().slice(0,10), c:x.c, p:CMP_Q.map((_,i)=>x.p[i]||0), s:x.s||0, g:x.g||0};
+    r.cmp=(r.cmp||[]).concat([run]).slice(-3); saveRecord(r); pushSoon(r);
+    S.cmp=null; S.show=0; go("result");
+    const el=document.getElementById("cmpcard"); if(el) el.scrollIntoView();
+    toast(ka("비교 질문을 마쳤어요. 결과를 살펴봐요","비교 질문을 마쳤습니다. 결과를 살펴보세요"));
+  },
   retakeme(){
     const me=meRec(); if(!me) return;
     if(!confirm("다시 검사할까요? 검사를 끝까지 마치면 이전 결과는 새 결과로 바뀌어요.")) return;
@@ -2489,6 +2674,11 @@ document.addEventListener("input",e=>{
 });
 
 /* 백업 파일 불러오기 */
+function cleanCmp(a){
+  const ok=t=>Number.isInteger(t)&&t>=1&&t<=9;
+  return (Array.isArray(a)?a:[]).filter(x=>x&&Array.isArray(x.c)&&Array.isArray(x.p)&&x.c.length>=1&&x.c.length<=4&&x.c.every(ok)&&x.p.length===CMP_Q.length&&x.p.every(t=>t===0||ok(t)))
+    .slice(-3).map(x=>({d:String(x.d||"").slice(0,10),c:x.c.slice(),p:x.p.slice(),...([x.s,x.g].every(t=>t===0||ok(t))?{s:x.s,g:x.g}:{})}));
+}
 function cleanRecord(r){
   if(!r || typeof r.name!=="string" || !Array.isArray(r.ans) || r.ans.length!==60 || !Array.isArray(r.deep) || r.deep.length!==4) return null;
   const ans=r.ans.map(Number), deep=r.deep.map(Number);
@@ -2496,7 +2686,7 @@ function cleanRecord(r){
   const f=r.feel||{}, k=FEEL.some(x=>x.k===f.k)?f.k:null, s=[1,2,3].includes(+f.s)?+f.s:1, re=[0,1,2,3].includes(+f.r)?+f.r:0;
   const ch=+r.chosen>=1&&+r.chosen<=9?+r.chosen:0;
   return {id:String(r.id||"b"+ans.join("").slice(0,20)+r.name), name:r.name.slice(0,20), date:String(r.date||"").slice(0,10),
-    mode:"class", cls:String(r.cls||"").replace(/[^\w가-힣-]/g,"").slice(0,12), aud:"kid", ans, feel:{k,s,r:re}, deep, chosen:ch, pledge:String(r.pledge||"").slice(0,80), imported:!!r.imported};
+    mode:"class", cls:String(r.cls||"").replace(/[^\w가-힣-]/g,"").slice(0,12), aud:"kid", ans, feel:{k,s,r:re}, deep, chosen:ch, pledge:String(r.pledge||"").slice(0,80), imported:!!r.imported, ...(cleanCmp(r.cmp).length?{cmp:cleanCmp(r.cmp)}:{})};
 }
 async function restoreFiles(files){
   let added=0, updated=0, bad=0;
@@ -2532,8 +2722,8 @@ function savePNG(r){
     {bg:"#f8eeea",title:"내 마음속 이야기",items:["• 바라는 것: "+T.want,"• "+ka("두려운 것","두려움")+": "+T.fear,"• "+ka("꼭 붙잡는 것(집착)","집착")+": "+CK.cling,"• "+ka("힘이 될 때","동력이 될 때")+": "+CK.power,"• "+ka("너무 세게 붙잡으면","과해지면")+": "+CK.hurt]},
     {bg:"#f1f5f0",title:ka("내 안의 보물(에센스)","본질(에센스)"),items:[CK.ess,CK.essd].concat(CK.find.map(x=>"• "+x))},
     {bg:"#f4f0e8",title:"상황에 따라 달라지는 나",items:[
-      `• 많이 힘들고 지칠 때: ${STRESS[t]}번 유형의 아쉬운 모습처럼 ${TYPES[STRESS[t]].low}`,
-      `• 마음이 편안하고 자라날 때: ${GROWTH[t]}번 유형의 좋은 모습처럼 ${TYPES[GROWTH[t]].high}`,
+      `• 많이 힘들고 지칠 때: ${STRESS[t]}번 유형의 아쉬운 모습처럼 ${arrowLow(STRESS[t])}`,
+      `• 마음이 편안하고 자라날 때: ${GROWTH[t]}번 유형의 좋은 모습처럼 ${arrowHigh(GROWTH[t])}`,
       wing?`• 나의 날개: 옆자리 ${wing}번 ${TYPES[wing].nick}의 모습도 조금 가지고 있어요.`:""].filter(Boolean)},
     {bg:"#eff2f4",title:""+ka("친구들과 잘 지내는 팁","관계를 위한 팁"),items:[T.tip,"• 듣고 싶은 말: "+T.like]},
     {bg:"#f1f5f0",title:"성장 미션",items:T.mission.map(x=>"• "+x).concat(r.pledge?["나의 다짐: "+r.pledge]:[])},
