@@ -249,6 +249,20 @@ body.tw .tw2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:s
 .mpl li span{color:var(--sub);font-size:.92rem}
 @media(max-width:1100px){.mul,.mpl{grid-template-columns:1fr}}
 @media print{.mul,.mpl{grid-template-columns:1fr}}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:0 18px;align-items:start}
+.ins .pane{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 18px;margin-bottom:16px}
+.ins h3{margin:0 0 8px}
+.ins .say{background:#eef3ee;border-radius:10px;padding:10px 12px;margin:8px 0 0;line-height:1.65}
+.ins .say.warn{background:#fdf1e6}
+.ins .say b.k{color:var(--main-d)}
+.ins table{width:100%}
+.ins td,.ins th{text-align:center}
+.cbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:6px 0}
+.cbar span{display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:700;min-width:0}
+.gsel{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
+.gsel span{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:.9rem;background:#fffdf9}
+.gsel button{border:0;background:#ebe5da;color:#6b6259;font:inherit;font-size:.8rem;font-weight:700;border-radius:999px;padding:3px 9px;cursor:pointer}
+.gsel button.m.on{background:#44708f;color:#fff}.gsel button.f.on{background:#b9553f;color:#fff}
 .mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}
 @media(max-width:1100px){.mcols{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}}
 @media(max-width:860px){.fullw{width:auto;margin-left:0}}
@@ -2516,6 +2530,103 @@ function mindPerson(mv,st,sel){
       ${gave?lst(`${esc(sel)}이(가) 아직 어색한 거리로 고른 친구`,"#b9553f",others.filter(n=>mine(n)&&mine(n).d===3),n=>mine(n).why):""}
     </div></div>${modal}`;
 }
+// 종합 해석: 에니어그램 유형과 마음거리 결과를 함께 읽는다 (정해 둔 규칙으로 만드는 문장이며 AI가 쓰는 글이 아니다)
+const gStore = () => (S.mv&&S.mv.gender)||{};
+let gTimer=0;
+function mindInsight(mv,st){
+  const tOf={}; (S.tlist||[]).forEach(r=>{ tOf[r.name]=r.chosen||calc(r).top; });
+  const kids=st.kids, typed=kids.filter(n=>tOf[n]), cOf=n=>tOf[n]?TYPES_K[tOf[n]].center:"", CK=["gut","heart","head"];
+  const CN={gut:"몸 중심",heart:"마음 중심",head:"머리 중심"}, CC={gut:"#b9553f",heart:"#c2952f",head:"#44708f"};
+  const pct=(a,b)=>b?Math.round(a*100/b):0, say=(t,warn)=>`<div class="say${warn?" warn":""}">${t}</div>`;
+  const key=[];   // 맨 위 요약
+  // ---------- 1. 유형 지도 ----------
+  const cc={gut:0,heart:0,head:0}; typed.forEach(n=>cc[cOf(n)]++);
+  const order=CK.slice().sort((a,b)=>cc[b]-cc[a]), top=order[0], low=order[2], N=typed.length||1;
+  const tc={}; typed.forEach(n=>tc[tOf[n]]=(tc[tOf[n]]||0)+1);
+  const maxT=Math.max(0,...Object.values(tc)), manyT=Object.keys(tc).filter(t=>tc[t]===maxT&&maxT>=2).map(Number), noT=[1,2,3,4,5,6,7,8,9].filter(t=>!tc[t]);
+  const MANY={head:"생각하고 따져 본 뒤에 움직이는 학생이 많아요. 새 활동을 시작할 때 '틀리면 어쩌지' 하는 걱정으로 머뭇거리거나, 의견은 많은데 행동으로 옮기는 데 시간이 걸릴 수 있어요. <b>활동의 순서와 까닭을 먼저 알려 주고, 작게 나눠 바로 해 보게 하면</b> 움직이기 쉬워져요.",
+    heart:"관계와 분위기에 마음을 많이 쓰는 학생이 많아요. 칭찬과 인정에 힘을 얻지만, 견주어지거나 한두 명의 사이가 틀어지면 반 전체 분위기가 함께 흔들리기 쉬워요. <b>결과보다 애쓴 과정을 알아봐 주고, 서로의 마음을 말로 나누는 시간</b>이 잘 맞아요.",
+    gut:"몸으로 먼저 움직이고 자기 뜻이 분명한 학생이 많아요. 실행하는 힘이 좋지만, 서로 물러서지 않아 부딪히거나(8번), 미루거나(9번), 서로 자기가 옳다고 맞설(1번) 수 있어요. <b>규칙을 함께 정하고, 화가 났을 때 쉬어 가는 방법</b>을 미리 약속해 두면 좋아요."};
+  const FEW={head:"머리 중심 학생이 적어요. 미리 따져 보고 계획하는 힘이 모자랄 수 있으니, 활동 전에 '무엇이 필요할까, 잘 안 되면 어떻게 할까'를 함께 짚어 주세요.",
+    heart:"마음 중심 학생이 적어요. 서로의 기분을 살피고 표현하는 일이 적을 수 있으니, 고마운 점·미안한 점을 말하는 시간을 따로 마련해 주세요.",
+    gut:"몸 중심 학생이 적어요. 정하고 밀고 나가는 힘이 모자랄 수 있으니, 모둠마다 '정하는 사람' 역할을 돌아가며 맡겨 보세요."};
+  const strong=cc[top]>=Math.max(3,N*.42) && cc[top]-cc[order[1]]>=2;
+  if(strong) key.push(`<b class="k">${CN[top]}</b> 학생이 ${cc[top]}명(${pct(cc[top],N)}%)으로 가장 많아요.`);
+  const p1=`<div class="pane"><h3>① 우리 반 유형 지도</h3>
+    <div class="cbar">${CK.map(k=>cc[k]?`<span style="flex:${cc[k]};background:${CC[k]}">${CN[k]} ${cc[k]}</span>`:"").join("")}</div>
+    <p class="sub" style="margin:0">유형을 아는 학생 ${typed.length}명 · ${[1,2,3,4,5,6,7,8,9].filter(t=>tc[t]).map(t=>`${t}번 ${tc[t]}명`).join(", ")}</p>
+    ${strong?say(`<b class="k">${CN[top]}이 많은 반이에요.</b> ${MANY[top]}`):say("세 중심이 고르게 섞인 반이에요. 생각하는 힘, 마음을 살피는 힘, 움직이는 힘이 함께 있어서 모둠을 짤 때 세 중심을 섞으면 서로 보태 줄 수 있어요.")}
+    ${cc[low]<=Math.max(1,N*.18)?say(FEW[low],1):""}
+    ${manyT.length&&maxT>=Math.max(3,N*.2)?say(`가장 많은 유형은 <b>${manyT.map(t=>`${t}번 ${TYPES_K[t].nick}`).join(", ")}</b>(${maxT}명)이에요. 이 유형이 좋아하는 말: ${manyT.map(t=>TYPES_K[t].like).join(" / ")}`):""}
+    ${noT.length?`<p class="sub" style="margin:8px 0 0">우리 반에 없는 유형: ${noT.map(t=>t+"번").join(", ")}</p>`:""}</div>`;
+  // ---------- 2. 중심과 마음거리 ----------
+  const M={}; CK.forEach(a=>{ M[a]={}; CK.forEach(b=>M[a][b]={n:0,f:0,all:0}); });
+  let same={n:0,f:0,all:0}, diff={n:0,f:0,all:0};
+  typed.forEach(a=>typed.forEach(b=>{ if(a===b) return; const v=st.get(a,b); if(!v) return; const c=M[cOf(a)][cOf(b)], g=cOf(a)===cOf(b)?same:diff;
+    c.all++; g.all++; if(v.d===1){ c.n++; g.n++; } if(v.d===3){ c.f++; g.f++; } }));
+  const PAIR={"gut-head":"몸 중심은 바로 움직이고 머리 중심은 따져 본 뒤 움직여서 속도가 달라요. 몸 중심에게는 '잠깐 기다려 주기'를, 머리 중심에게는 '일단 해 보기'를 연습시켜 주세요.",
+    "gut-heart":"몸 중심은 솔직하고 짧게 말하고, 마음 중심은 말의 느낌에 마음을 써요. 몸 중심의 말이 세게 들려 상처가 되기 쉬우니, 부탁하는 말투를 함께 연습해 보세요.",
+    "head-heart":"마음 중심은 느낌을 나누고 싶어 하고, 머리 중심은 혼자 생각할 시간이 필요해요. 마음 중심은 '차갑다', 머리 중심은 '부담스럽다'고 느낄 수 있어요. 서로 필요한 것이 다르다는 점을 알려 주세요."};
+  let worst=null, best=null; CK.forEach((a,i)=>CK.forEach((b,j)=>{ if(j<=i) return; const x=M[a][b], y=M[b][a], all=x.all+y.all; if(all<6) return;
+    const fr=(x.f+y.f)/all, nr=(x.n+y.n)/all; if(!worst||fr>worst.r) worst={a,b,r:fr}; if(!best||nr>best.r) best={a,b,r:nr}; }));
+  const sn=pct(same.n,same.all), dn=pct(diff.n,diff.all);
+  const sameSay= same.all<6||diff.all<6 ? "" : sn>=dn+8 ? say(`<b class="k">같은 중심끼리 더 가까워요.</b> 같은 중심 ${sn}%, 다른 중심 ${dn}%예요. 비슷한 친구끼리 편하게 지내는 반이에요. 모둠은 가끔 중심을 섞어 서로 다른 방식을 겪어 보게 해 주세요.`)
+    : dn>=sn+8 ? say(`<b class="k">다른 중심끼리 더 가까워요.</b> 다른 중심 ${dn}%, 같은 중심 ${sn}%예요. 서로 다른 점을 잘 받아들이는 반이에요.`)
+    : say(`같은 중심(${sn}%)과 다른 중심(${dn}%) 사이에 가까움의 차이가 거의 없어요. 유형보다 다른 까닭(자리, 놀이, 지난 일)이 더 크게 작용하고 있어요.`);
+  if(same.all>=6&&diff.all>=6&&sn>=dn+8) key.push(`같은 중심끼리 더 가까워요(${sn}% 대 ${dn}%).`);
+  if(worst&&worst.r>=.18) key.push(`<b class="k">${CN[worst.a]}</b>과 <b class="k">${CN[worst.b]}</b> 사이에 어색함이 가장 많아요.`);
+  const p2=`<div class="pane"><h3>② 중심과 마음거리</h3>
+    <p class="sub" style="margin:0 0 6px">가로줄이 고른 학생의 중심, 세로줄이 받은 학생의 중심이에요. 칸은 가까운 거리 비율 / 아직 어색한 거리 비율이에요.</p>
+    <table><tr><th></th>${CK.map(b=>`<th>${CN[b]}</th>`).join("")}</tr>
+      ${CK.map(a=>`<tr><th style="text-align:left">${CN[a]}</th>${CK.map(b=>{ const c=M[a][b]; return c.all?`<td style="${c.n>c.f*1.5?"background:#e4efe8":c.f>c.n?"background:#f8e1d6":""}"><b>${pct(c.n,c.all)}%</b> / <b style="${c.f?"color:#a8463c":""}">${pct(c.f,c.all)}%</b></td>`:`<td class="sub">–</td>`; }).join("")}</tr>`).join("")}</table>
+    ${sameSay}
+    ${worst&&worst.r>=.18?say(`<b class="k">${CN[worst.a]} ↔ ${CN[worst.b]}</b> 사이에 어색한 거리가 가장 많아요(${Math.round(worst.r*100)}%). ${PAIR[[worst.a,worst.b].sort().join("-")]||""}`,1):""}
+    ${best&&best.r>=.3?say(`<b class="k">${CN[best.a]} ↔ ${CN[best.b]}</b> 사이가 가장 가까워요(${Math.round(best.r*100)}%). 모둠을 짤 때 이 조합을 바탕으로 삼을 수 있어요.`):""}</div>`;
+  // ---------- 3. 성별과 마음거리 ----------
+  const G=gStore(), gk=kids.filter(n=>G[n]), nm=gk.filter(n=>G[n]==="m").length, nf=gk.length-nm;
+  let gs={n:0,f:0,all:0}, gd={n:0,f:0,all:0}; const gg={m:{n:0,all:0},f:{n:0,all:0}};
+  gk.forEach(a=>gk.forEach(b=>{ if(a===b) return; const v=st.get(a,b); if(!v) return; const g=G[a]===G[b]?gs:gd; g.all++; if(v.d===1) g.n++; if(v.d===3) g.f++;
+    if(G[a]===G[b]){ gg[G[a]].all++; if(v.d===1) gg[G[a]].n++; } }));
+  const cross=st.mutual.filter(p=>G[p[0]]&&G[p[1]]&&G[p[0]]!==G[p[1]]).length, mutG=st.mutual.filter(p=>G[p[0]]&&G[p[1]]).length;
+  let gSay="";
+  if(nm>=2&&nf>=2&&gs.all&&gd.all){ const a=pct(gs.n,gs.all), b=pct(gd.n,gd.all), fa=pct(gs.f,gs.all), fb=pct(gd.f,gd.all);
+    gSay = a>=Math.max(b*2,b+12) ? say(`<b class="k">같은 성별끼리 훨씬 가까워요.</b> 같은 성별 ${a}%, 다른 성별 ${b}%예요. 서로 가까운 사이 ${mutG}쌍 가운데 남녀가 섞인 쌍은 ${cross}쌍이에요. 남학생은 남학생끼리(${pct(gg.m.n,gg.m.all)}%), 여학생은 여학생끼리(${pct(gg.f.n,gg.f.all)}%) 가깝다고 골랐어요. 이 나이에는 자연스러운 모습이지만, 자리나 모둠을 가끔 섞고 남녀가 함께 풀어야 하는 협동 과제를 넣으면 거리가 줄어들어요.`)
+      : a>=b+6 ? say(`같은 성별끼리 조금 더 가까워요(같은 성별 ${a}%, 다른 성별 ${b}%). 남녀가 섞인 서로 가까운 사이는 ${cross}쌍이에요.`)
+      : say(`<b class="k">성별에 따른 차이가 거의 없어요.</b> 같은 성별 ${a}%, 다른 성별 ${b}%예요. 남녀가 잘 어울리는 반이에요.`);
+    if(fb>=fa+8) gSay+=say(`다른 성별 사이에 어색한 거리가 더 많아요(다른 성별 ${fb}%, 같은 성별 ${fa}%). 놀리거나 편을 가르는 일이 있었는지 살펴봐 주세요.`,1);
+    if(Math.abs(pct(gg.m.n,gg.m.all)-pct(gg.f.n,gg.f.all))>=15) gSay+=say(`${pct(gg.m.n,gg.m.all)>pct(gg.f.n,gg.f.all)?"남학생끼리가 여학생끼리보다":"여학생끼리가 남학생끼리보다"} 더 가깝다고 골랐어요(남학생끼리 ${pct(gg.m.n,gg.m.all)}%, 여학생끼리 ${pct(gg.f.n,gg.f.all)}%). 덜 가까운 쪽은 작은 무리로 나뉘어 있을 수 있으니 유니버스 보기의 무리를 함께 확인해 보세요.`);
+    if(a>=Math.max(b*2,b+12)) key.push(`같은 성별끼리 훨씬 가까워요(${a}% 대 ${b}%).`); }
+  const p3=`<div class="pane"><h3>③ 성별과 마음거리</h3>
+    ${gSay||`<p class="sub" style="margin:0">검사에서는 성별을 묻지 않아요. 아래에서 학생마다 남·여를 눌러 주시면 같은 성별끼리, 다른 성별끼리의 거리를 견주어 드려요. (남학생과 여학생이 2명 이상씩 표시되어야 해요. 지금 남 ${nm}명, 여 ${nf}명)</p>`}
+    <div class="gsel noprint">${kids.map(n=>`<span>${esc(n)}<button class="m${G[n]==="m"?" on":""}" data-act="mgender" data-v="${esc(n)}|m">남</button><button class="f${G[n]==="f"?" on":""}" data-act="mgender" data-v="${esc(n)}|f">여</button></span>`).join("")}</div>
+    <p class="sub" style="margin:8px 0 0">누르면 바로 저장돼요. 성별 표시는 선생님 계정의 이 반에 저장되어 다른 컴퓨터에서도 그대로 보이고, 학생들에게는 보이지 않아요. 같은 버튼을 한 번 더 누르면 지워져요.</p></div>`;
+  // ---------- 4. 살펴볼 학생과 유형 ----------
+  const rows=st.rows.filter(r=>!r.teacher), n=st.count||1, manyFar=Math.max(3,Math.round(n*.25)), lowAtt=Math.max(2,Math.round(n*.2));
+  const care=[]; rows.forEach(r=>{ const why=[]; if(r.near===0) why.push("가까운 거리로 고름을 받지 못함"); else if(mindAtt(st,r.name)<=lowAtt) why.push("눈에 잘 띄지 않음");
+    if(r.far>=manyFar) why.push(`어색함을 많이 받음(${r.far})`); if(why.length && tOf[r.name]) care.push([r.name,tOf[r.name],why.join(", ")]); });
+  const nb=x=>`<button class="nmb" style="font-weight:700" data-act="mperson" data-v="${esc(x)}">${esc(x)}</button>`;
+  const p4=`<div class="pane" style="grid-column:1/-1"><h3>④ 살펴볼 학생과 그 학생의 유형</h3>
+    ${care.length?`<div style="overflow-x:auto"><table><tr><th style="text-align:left">학생</th><th style="text-align:left">신호</th><th style="text-align:left">이 유형이 힘들어하는 것</th><th style="text-align:left">이렇게 다가가 주세요</th></tr>
+      ${care.map(([x,t,w])=>`<tr><td style="text-align:left;white-space:nowrap">${nb(x)} <span class="sub">${t}번</span></td><td style="text-align:left">${w}</td><td style="text-align:left">${TYPES_K[t].hard}</td><td style="text-align:left">${TYPES_K[t].how}</td></tr>`).join("")}</table></div>`
+      :`<p class="sub" style="margin:0">지금은 따로 표시할 학생이 없어요.</p>`}
+    <p class="sub" style="margin:8px 0 0">이름을 누르면 그 학생의 상세 보기가 열려요.</p></div>`;
+  // ---------- 5. 서로 어색한 사이와 유형 ----------
+  const fp=st.mutualFar.filter(p=>tOf[p[0]]&&tOf[p[1]]);
+  const p5=`<div class="pane"><h3>⑤ 서로 어색한 사이를 유형으로 읽기</h3>
+    ${fp.length?fp.map(([a,b])=>{ const ta=tOf[a], tb=tOf[b], ca=TYPES_K[ta].center, cb=TYPES_K[tb].center;
+      return `<div class="say warn"><b>${nb(a)} <span class="sub">${ta}번 ${TYPES_K[ta].nick}</span> ↔ ${nb(b)} <span class="sub">${tb}번 ${TYPES_K[tb].nick}</span></b><br>
+        · ${esc(a)}이(가) 힘들어하는 것: ${TYPES_K[ta].hard}<br>· ${esc(b)}이(가) 힘들어하는 것: ${TYPES_K[tb].hard}
+        ${ta===tb?`<br>· 같은 유형이라 바라는 것이 겹쳐 부딪힐 수 있어요. 역할을 나눠 주면 편해져요.`:ca!==cb&&PAIR[[ca,cb].sort().join("-")]?`<br>· ${PAIR[[ca,cb].sort().join("-")]}`:""}</div>`; }).join("")
+      :`<p class="sub" style="margin:0">서로 어색한 거리로 고른 사이가 없어요.</p>`}
+    <p class="sub" style="margin:8px 0 0">유형은 실마리일 뿐이에요. 두 학생 사이에 실제로 있었던 일을 먼저 들어 주세요.</p></div>`;
+  if(fp.length) key.push(`서로 어색한 사이가 ${st.mutualFar.length}쌍 있어요.`);
+  if(care.length) key.push(`먼저 살펴볼 학생이 ${care.length}명 있어요.`);
+  return `<h2>종합 해석 <span class="sub" style="font-weight:400">에니어그램 유형 + 마음거리</span></h2>
+    <div class="note"><b>읽기 전에</b><br>이 화면의 문장은 두 검사 결과를 정해 둔 기준으로 견주어 자동으로 만든 것이에요. 한 반의 인원은 적어서 우연히 생긴 차이일 수 있고, 에니어그램 유형도 학생이 스스로 답한 결과예요. '이 반은 이렇다'고 단정하는 근거가 아니라, 교실에서 살펴볼 실마리로 써 주세요. 학생들에게는 이 화면이 보이지 않아요.</div>
+    ${typed.length<kids.length?`<p class="sub">유형을 알 수 없는 학생 ${kids.length-typed.length}명은 유형과 관련된 계산에서 빠졌어요.</p>`:""}
+    ${key.length?`<div class="box good"><b>한눈에 보기</b><ul class="clean">${key.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+    <div class="ins">${p1}${p2}${p3}${p4}${p5}</div>`;
+}
 // 먼저 살펴보면 좋은 학생: 숫자만으로는 놓치기 쉬운 신호를 모아 보여 준다
 function mindCare(st){
   const kids=st.rows.filter(r=>!r.teacher), n=st.count||1;
@@ -2563,13 +2674,14 @@ function teacherMind(mv){
     <p class="sub noprint" style="margin:6px 2px 0">스위치를 누르면 바로 바뀌어요. 새 회차를 시작하면 이전 회차는 보관되고 학생들은 처음부터 다시 골라요. 선생님과의 거리는 반 점수에 넣지 않고 따로 보여 드려요.</p>
     ${mFold("m_guide","마음거리 검사 활용 방법",mindGuide(),false)}
     <div class="row noprint" style="margin-top:14px"><span class="sub">볼 회차</span>${Array.from({length:mv.round},(_,i)=>i+1).map(r=>`<button class="chip ${r===round?"sel":""}" style="${r===round?"background:var(--main)":""}" data-act="mround" data-v="${r}">${r}회차</button>`).join("")}</div>
-    <div class="steps noprint" id="msubs" style="margin:14px 0 6px">${tab("all","전체 보기")}${tab("uni","유니버스 보기")}${tab("matrix","전체 표")}${tab("types","유형과 거리")}${tab("trend","누적 비교")}</div>`;
+    <div class="steps noprint" id="msubs" style="margin:14px 0 6px">${tab("all","전체 보기")}${tab("uni","유니버스 보기")}${tab("matrix","전체 표")}${tab("types","유형과 거리")}${tab("trend","누적 비교")}${tab("insight","종합 해석")}</div>`;
   if(sub==="trend") return s+mindTrend(mv)+`<p></p><div class="row noprint"><button class="btn ghost small" data-act="cvtab" data-v="mind">새로 고침</button><button class="btn ghost small" data-act="print">인쇄하기</button></div>`;
   s+=`<h2>${round}회차 응답 현황</h2>
     <p>명단 ${st.kids.length}명 가운데 <b>${st.count}명</b>이 냈어요.${st.todo.length?`<br><span class="sub">아직 내지 않은 학생: ${st.todo.map(esc).join(", ")}</span>`:""}</p>`;
   if(!st.count) return s+`<p class="sub">이 회차에는 아직 낸 학생이 없어요.</p><div class="row noprint"><button class="btn ghost small" data-act="cvtab" data-v="mind">새로 고침</button></div>`;
   if(sub==="uni") s+= S.muSel&&st.rows.some(x=>x.name===S.muSel) ? mindPerson(mv,st,S.muSel) : `<h2>유니버스 보기</h2>`+mindUniverse(st);
   else if(sub==="types") s+=mindTypes(st);
+  else if(sub==="insight") s+=mindInsight(mv,st);
   else if(sub==="matrix") s+=`<h2 id="mxtop">전체 표</h2>
     <p class="sub" style="margin-bottom:6px">가로줄이 고른 학생, 세로줄이 고름을 받은 학생이에요. 칸의 색과 숫자는 이런 뜻이에요.</p>
     <div class="mxkey"><span><i style="background:#e4efe8;">1</i>초록색 · 가까운 거리</span><span><i style="background:#fffdf9;">2</i>흰색 · 보통 거리</span><span><i style="background:#f8e1d6;color:#a8463c">3</i>분홍색 · 아직 어색한 거리</span><span><i style="background:#fffdf9;">★</i>친해지고 싶은 친구</span><span><i style="background:#ebe5da;">–</i>회색 · 자기 자신</span><span><i style="background:#fffdf9;"></i>빈칸 · 아직 응답하지 않음</span></div>
@@ -3302,6 +3414,10 @@ Object.assign(A,{
   mround(v){ S.mRound=+v; S.mCell=null; S.mPair=""; render(); },
   mperson(n){ S.mSub="uni"; S.muSel=n; S.mCell=null; S.mPair=""; render(); const el=document.getElementById("msubs"); if(el) el.scrollIntoView({block:"start"}); },
   mumode(v){ S.muMode=v; render(); },
+  mgender(v){ if(!S.mv) return; const i=v.lastIndexOf("|"), n=v.slice(0,i), g=v.slice(i+1), o=Object.assign({},S.mv.gender||{}), y=window.scrollY, code=S.vcls;
+    if(o[n]===g) delete o[n]; else o[n]=g; S.mv.gender=o; render(); window.scrollTo(0,y);
+    // 여러 명을 이어서 누를 수 있게, 잠깐 기다렸다가 마지막 상태를 한 번에 저장한다
+    clearTimeout(gTimer); gTimer=setTimeout(()=>{ api("setMind",{token:S.tok,code,genderMap:o}).catch(e=>toast("성별 표시를 저장하지 못했어요. "+e.message)); },800); },
   mpair(n){ S.mPair=n; const y=window.scrollY; render(); window.scrollTo(0,y); },
   msort(k){ const so=S.mSort||{k:"no",d:1}; S.mSort = so.k===k ? {k,d:-so.d} : {k,d:(k==="no"||k==="name")?1:-1}; render(); },
   mcell(v){ const i=v.lastIndexOf("|"), n=v.slice(0,i), k=v.slice(i+1); S.mCell={n,k}; const y=window.scrollY; render(); window.scrollTo(0,y); },
