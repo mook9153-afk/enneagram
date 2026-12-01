@@ -190,6 +190,13 @@ th{font-size:.9rem}
 .tset b{font-size:1.04rem}
 .tset .sub{grid-column:1;margin:0}
 .tset .btn{grid-column:2;grid-row:1 / span 2}
+.tnav .tcell{display:flex;flex-direction:column;gap:6px}
+.tnav .tcell>button:first-child{flex:1;width:100%}
+.snav button.tsw{padding:8px 10px;border-radius:999px;border:1.5px solid #cfc6b8;background:#fffdf9;color:#6b6259;font-size:.88rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.tsw i{width:34px;height:18px;border-radius:999px;background:#cfc6b8;position:relative;flex:none}
+.tsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.snav button.tsw.yes{border-color:#4f8a70;background:#dcecdf;color:#1f4a3a}
+.tsw.yes i{background:#2f6d57}.tsw.yes i::after{left:18px}
 .onoff{display:inline-block;font-size:.8rem;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:1px}
 .onoff.on{background:#dcecdf;color:#1f4a3a}.onoff.off{background:#ebe5da;color:#6b6259}
 .snavkey{font-size:.82rem;color:var(--sub);margin:-8px 0 14px}
@@ -1897,16 +1904,19 @@ async function applyPendType(){
 
 /* ---------- 우리 반 탭: 선생님은 어떤 유형일까? ---------- */
 // 선생님용 큰 메뉴: 관리 화면과 반 화면(친구들 유형·선생님 유형 찾기·마음거리·중심별 이야기) 어디서나 같은 자리에 보인다
-function teacherNav(cur){
+function teacherNav(cur, sw){
   const c=(S.tclasses||[]).find(x=>x.code===S.tcls); if(!c) return "";
-  const oo=b=>b?["done","학생에게 열려 있어요"]:["plain","학생에게 닫혀 있어요"];
+  // [칸, 누르면 할 일, 제목, 설명, 켜짐 여부(없으면 스위치 없음), 스위치 동작, 켜짐 글, 꺼짐 글]
   const items=[
-    ["res","tres","학생 검사 결과",`${c.count||0}명 검사 · 유형별 정리와 표`,["plain","선생님만 보는 화면"]],
-    ["friends","classview","친구들 유형","학생들에게 보여 줄 화면",c.share?["done","학생끼리 볼 수 있어요"]:["plain","학생은 자기 결과만 봐요"]],
-    ["guess","tguess","선생님 유형 찾기","학생들의 짐작 모아 보기",oo(c.gtab)],
-    ["mind","tmind","마음거리 검사","응답 현황과 결과 표",oo(c.mtab)],
-    ["talk","ttalk","중심별 이야기 나누기","모둠 명단 · 활동지 · 낸 글",oo(c.ttab)]];
-  return `<nav class="snav tnav noprint">${items.map(([k,act,b,sub,[cl,em]])=>`<button class="${cl}${cur===k?" on":""}" data-act="${act}" data-v="${c.code}"><b>${b}</b><span>${sub}</span><em>${em}</em></button>`).join("")}</nav>`;
+    ["res","tres","학생 검사 결과",`${c.count||0}명 검사 · 유형별 정리와 표`,null,"","선생님만 보는 화면",""],
+    ["friends","classview","친구들 유형","학생들에게 보여 줄 화면",!!c.share,"tshare","학생끼리 볼 수 있어요","학생은 자기 결과만 봐요"],
+    ["guess","tguess","선생님 유형 찾기","학생들의 짐작 모아 보기",!!c.gtab,"tgtab","학생에게 열려 있어요","학생에게 닫혀 있어요"],
+    ["mind","tmind","마음거리 검사","응답 현황과 결과 표",!!c.mtab,"tmtab","학생에게 열려 있어요","학생에게 닫혀 있어요"],
+    ["talk","ttalk","중심별 이야기 나누기","모둠 명단 · 활동지 · 낸 글",!!c.ttab,"tttab","학생에게 열려 있어요","학생에게 닫혀 있어요"]];
+  return `<nav class="snav tnav noprint">${items.map(([k,act,b,sub,on,tog,yes,no])=>{
+    const card=`<button class="${on?"done":"plain"}${cur===k?" on":""}" data-act="${act}" data-v="${c.code}"><b>${b}</b><span>${sub}</span>${sw?"":`<em>${on===null||on?yes:no}</em>`}</button>`;
+    if(!sw) return card;
+    return `<div class="tcell">${card}${on===null?`<span class="sub center" style="padding:8px 0;font-size:.86rem">${yes}</span>`:`<button class="tsw${on?" yes":""}" data-act="${tog}" title="누르면 ${on?"꺼져요":"켜져요"}"><i></i>${on?yes:no}</button>`}</div>`; }).join("")}</nav>`;
 }
 function cvTabs(){
   const nav=studentNav(S.cvOnline?(S.cvTab||"friends"):"friends"); if(nav) return nav;
@@ -2558,23 +2568,9 @@ function teacherOnline(){
   ${cur?"":feelGuideCard()+teacherTypeCard()}
   ${cur?`<div class="card">
     <h2 style="margin-top:0">${esc(cur.name)} · ${list.length}명</h2>
-    <p class="sub noprint" style="margin:0">보고 싶은 화면을 눌러 주세요. 초록색은 지금 학생들에게 열려 있는 활동이에요.</p>
-    ${teacherNav("res")}
-    <h2 class="noprint">학생 화면 설정</h2>
-    <div class="tset noprint">
-      <div><span><b>반 친구들끼리 유형 보기</b><span class="onoff ${cur.share?"on":"off"}">${cur.share?"켜짐":"꺼짐"}</span></span>
-        <button class="btn ${cur.share?"ghost":""} small" data-act="tshare">${cur.share?"끄기":"켜기"}</button>
-        <span class="sub">${cur.share?"학생들이 서로의 이름과 유형을 볼 수 있어요.":"학생들은 자기 결과만 볼 수 있어요."}</span></div>
-      <div><span><b>선생님 유형 찾기</b><span class="onoff ${cur.gtab?"on":"off"}">${cur.gtab?"켜짐":"꺼짐"}</span></span>
-        <button class="btn ${cur.gtab?"ghost":""} small" data-act="tgtab">${cur.gtab?"끄기":"켜기"}</button>
-        <span class="sub">${cur.gtab?"학생들이 선생님의 유형을 짐작해서 낼 수 있어요.":"학생들에게 보이지 않아요. 켜면 학생들이 선생님의 유형을 짐작해서 낼 수 있어요."}</span></div>
-      <div><span><b>마음거리 검사</b><span class="onoff ${cur.mtab?"on":"off"}">${cur.mtab?"켜짐":"꺼짐"}</span></span>
-        <button class="btn ${cur.mtab?"ghost":""} small" data-act="tmtab">${cur.mtab?"끄기":"켜기"}</button>
-        <span class="sub">${cur.mtab?"학생들이 마음거리 검사에 참여할 수 있어요. 결과는 선생님만 볼 수 있어요.":"학생들에게 보이지 않아요. 결과는 켜도 선생님만 볼 수 있어요."}</span></div>
-      <div><span><b>중심별 이야기 나누기</b><span class="onoff ${cur.ttab?"on":"off"}">${cur.ttab?"켜짐":"꺼짐"}</span></span>
-        <button class="btn ${cur.ttab?"ghost":""} small" data-act="tttab">${cur.ttab?"끄기":"켜기"}</button>
-        <span class="sub">${cur.ttab?"학생들이 자기 모둠의 질문을 보고 공통점·다른 점을 적어 낼 수 있어요.":"학생들에게 보이지 않아요. 꺼 두어도 선생님은 모둠 명단과 활동지를 볼 수 있어요."}</span></div>
-    </div>
+    <p class="sub noprint" style="margin:0">큰 칸을 누르면 그 화면이 열려요. 아래 스위치를 누르면 학생 화면에서 바로 켜지고 꺼져요.</p>
+    ${teacherNav("res",true)}
+    <p class="sub noprint" style="margin:-6px 0 0">마음거리 결과는 켜 두어도 선생님만 볼 수 있어요. 중심별 이야기는 꺼 두어도 선생님은 모둠 명단과 활동지를 볼 수 있어요.</p>
     <h2 id="tres">학생 검사 결과</h2>
     ${tSummary(list,false)}
     <h2 class="noprint">학생들에게 이렇게 알려 주세요</h2>
