@@ -257,6 +257,21 @@ body.tw .tw2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:s
 .ins .say b.k{color:var(--main-d)}
 .ins table{width:100%}
 .ins td,.ins th{text-align:center}
+.fpairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:stretch}
+.fp{border:1px solid #ecd9cc;border-radius:12px;background:#fdf6f0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.fp .two{display:grid;grid-template-columns:1fr 26px 1fr;gap:10px;align-items:start}
+.fp .mid{text-align:center;font-size:1.2rem;color:#a8463c;padding-top:2px}
+.fp dl{margin:8px 0 0}
+.fp dt{font-size:.8rem;font-weight:700;color:var(--sub);margin-top:6px}
+.fp dd{margin:1px 0 0;line-height:1.55;font-size:.95rem}
+.fp .tip{margin:auto 0 0;padding-top:10px;border-top:1px dashed #e2c9b8;font-size:.93rem;line-height:1.6}
+.fp .tip b{color:#a8463c;margin-right:6px}
+@media(max-width:700px){.fpairs{grid-template-columns:1fr}.fp .two{grid-template-columns:1fr}.fp .mid{display:none}}
+.obsline{font-size:.9rem;line-height:1.5}
+.obsline .tag{margin:0 4px 2px 0}
+.obsed b.h{display:block;margin:16px 0 6px}
+.obsed textarea{width:100%;min-height:90px;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;resize:vertical;box-sizing:border-box}
+.obsed .chip{margin:0 6px 6px 0}
 .cbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:6px 0}
 .cbar span{display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:700;min-width:0}
 .gsel{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
@@ -1799,13 +1814,14 @@ const foldCard = (k,title,body,cls,id) => `<div class="card${cls?" "+cls:""}"${i
   </div>`;
 function tTable(list, title, buttons){
   return !list.length ? "" : foldCard("tbl",`${esc(title)} 표 <span class="sub">${list.length}명</span>`,`<div style="overflow-x:auto"><table>
-      <tr><th>이름</th><th>최종</th><th>검사지</th><th>느낌</th><th>마음질문</th><th>1~9번 점수</th><th class="noprint"></th></tr>
+      <tr><th>이름</th><th>최종</th><th>검사지</th><th>느낌</th><th>마음질문</th><th>1~9번 점수</th>${ONLINE&&S.tok?`<th>선생님 관찰</th>`:""}<th class="noprint"></th></tr>
       ${list.map(x=>`<tr><td>${esc(x.r.name)}<br><span class="sub">${esc(x.r.date)}${ONLINE?"":" · "+esc(x.r.cls||"-")}</span></td>
         <td><b>${x.t}번</b>${x.r.chosen&&x.r.chosen!==x.c.top?`<br><span class="sub">스스로 선택<br>(종합 ${x.c.top}번)</span>`:""}</td>
         <td>${x.c.qRank[0]}번<br><span class="sub">2순위 ${x.c.qRank[1]}번</span></td>
         <td>${x.c.feelType||"-"}번<br><span class="sub">${REACT[x.r.feel.r||0].name||"모름"}</span></td>
         <td>${x.r.deep.join(", ")}</td>
         <td class="sub">${[1,2,3,4,5,6,7,8,9].map(t=>x.c.q[t]).join(" · ")}</td>
+        ${ONLINE&&S.tok?`<td style="min-width:180px">${obsLine(x.r.name)} ${obsBtn(x.r.name)}</td>`:""}
         <td class="noprint">${ONLINE?`<button class="linkbtn" data-act="tpinreset" data-v="${esc(x.r.id)}">비밀번호 초기화</button>`:""}<button class="linkbtn" data-act="tdel" data-v="${esc(x.r.id)}">삭제</button></td></tr>`).join("")}
     </table></div>
     <p></p><div class="row noprint">
@@ -2304,7 +2320,12 @@ function mindUniverse(st){
       <text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" font-size="15" font-weight="${n===sel?800:600}" fill="#2b2724">${esc(n)}</text></g>`; }).join("");
   const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
   const chip=(k,label,c)=>`<button class="chip ${show[k]?"sel":""}" style="${show[k]?`background:${c}`:""}" data-act="mufilter" data-v="${k}">${label}</button>`;
-  return `<p class="sub">학생을 번호 순으로 둥글게 놓고 관계를 선으로 이었어요. 동그라미 속 숫자는 '가까운 거리'로 고름을 받은 수이고, 많이 받을수록 동그라미가 커요. <b>학생을 누르면 그 학생의 상세 보기가 열려요.</b></p>
+  return `<div class="box" style="background:#eef3ee;border-color:#b9cfc3;margin-top:0"><b>유니버스는 두 가지예요</b>
+      <div class="mguide" style="margin-top:8px">
+        <div><b>① 반 전체 유니버스</b> <span class="tag" style="background:#dcecdf;color:#1f4a3a">지금 보는 화면</span><br><span class="sub">반 학생 모두를 둥글게 놓고 관계를 선으로 이은 그림이에요. 누가 누구와 이어져 있는지, 어느 쪽에 선이 몰려 있는지 반 전체의 모양을 봐요.</span></div>
+        <div><b>② 개인별 유니버스</b> <span class="tag" style="background:#fdecd6;color:#7a4a12">학생 이름을 눌러야 열려요</span><br><span class="sub">한 학생을 가운데에 두고 친구들을 가까운·보통·어색한 거리 고리에 놓은 그림이에요. <b>아래 그림의 학생 동그라미나 이름, 또는 오른쪽 무리 목록의 이름을 누르면</b> 그 학생의 유니버스로 넘어가요. 전체 보기 표의 이름을 눌러도 열려요. 돌아올 때는 '◀ 반 전체 유니버스로'를 눌러요.</span></div>
+      </div></div>
+    <p class="sub">학생을 번호 순으로 둥글게 놓고 관계를 선으로 이었어요. 동그라미 속 숫자는 '가까운 거리'로 고름을 받은 수이고, 많이 받을수록 동그라미가 커요.</p>
     <div class="row noprint">${chip("near","가까운 거리","#2f5d50")}${chip("far","아직 어색한 거리","#b9553f")}${chip("want","친해지고 싶어요","#c2952f")}${sel?`<button class="btn ghost small" data-act="musel" data-v="">선택 풀기</button>`:""}</div>
     <div class="mul"><div>
     <svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:760px;display:block;margin:6px auto" role="img" aria-label="우리 반 마음거리 관계 그림">
@@ -2512,8 +2533,10 @@ function mindPerson(mv,st,sel){
       <div class="sec"><b>${esc(pr)} → ${esc(sel)}</b><p style="margin:6px 0 0">${dn(theirs(pr))}${theirs(pr)&&theirs(pr).why?`<br><span class="sub">까닭: ${esc(theirs(pr).why)}</span>`:""}</p></div>
       ${pr!==st.tn?`<p style="margin:14px 0 0"><button class="btn small" data-act="musel" data-v="${esc(pr)}">${esc(pr)}의 상세 보기로</button></p>`:""}</div></div>`:"";
   const chip=(v,l)=>`<button class="chip ${mode===v?"sel":""}" style="${mode===v?"background:var(--main)":""}" data-act="mumode" data-v="${v}">${l}</button>`;
-  return `<div class="row between"><h2 style="margin:0">${esc(sel)}의 마음거리</h2><button class="btn ghost small noprint" data-act="musel" data-v="">◀ 유니버스 보기로</button></div>
+  return `<div class="row between"><h2 style="margin:0">${esc(sel)}의 유니버스 <span class="sub" style="font-weight:400">개인별 유니버스</span></h2><button class="btn ghost small noprint" data-act="musel" data-v="">◀ 반 전체 유니버스로</button></div>
+    <p class="sub noprint" style="margin:4px 0 0">한 학생을 가운데에 둔 그림이에요. 다른 학생을 보려면 그림 속 친구를 누른 뒤 '상세 보기로'를 누르거나, 반 전체 유니버스로 돌아가 이름을 눌러 주세요.</p>
     <p class="sub" style="margin:6px 0 10px">친밀도 점수 ${r.score} · 관심 받은 수 ${r.teacher?"-":mindAtt(st,sel)} · 받은 가까움 ${r.near} · 받은 어색함 ${r.far} · 친해지고 싶다는 수 ${r.want}${r.teacher?"":r.done?` · 준 가까움 ${r.gNear} · 준 어색함 ${r.gFar}`:" · 아직 응답하지 않았어요"}</p>
+    ${r.teacher?"":`<p style="margin:0 0 10px"><b>선생님 관찰</b> ${obsLine(sel)} ${obsBtn(sel)}</p>`}
     <div class="row noprint" style="margin-bottom:8px">${chip("both","함께 보기")}${chip("self",esc(sel)+"이(가) 고른 거리")}${chip("other","친구들이 고른 거리")}</div>
     <div class="mpl"><div>
       <div class="pane"><svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:640px;display:block;margin:0 auto" role="img" aria-label="${esc(sel)}의 마음거리 그림">${g}</svg>
@@ -2530,11 +2553,34 @@ function mindPerson(mv,st,sel){
       ${gave?lst(`${esc(sel)}이(가) 아직 어색한 거리로 고른 친구`,"#b9553f",others.filter(n=>mine(n)&&mine(n).d===3),n=>mine(n).why):""}
     </div></div>${modal}`;
 }
+// ---------- 선생님 관찰 기록 (선생님만 본다) ----------
+const OBS_TAG = {alone:"혼자 있을 때가 많아요", quiet:"말수가 적어요", lead:"친구들을 이끌어요", care:"친구를 잘 챙겨요", conflict:"다툼이 잦아요", tease:"놀림·따돌림이 걱정돼요", new:"전학 왔거나 새로 왔어요", watch:"요즘 살펴보고 있어요"};
+const obsMap = () => S.tobs || (S.mv&&S.mv.obs) || {};
+const obsOf = n => obsMap()[n] || null;
+const obsBtn = (n,label) => `<button class="linkbtn noprint" data-act="obsedit" data-v="${esc(n)}">${label|| (obsOf(n)?"고치기":"적기")}</button>`;
+function obsLine(n){ const o=obsOf(n); if(!o) return `<span class="sub">아직 없어요</span>`;
+  return `<span class="obsline">${o.t?`<span class="tag" style="background:#dfe8f3">관찰 ${o.t}번 ${TYPES_K[o.t].nick}</span>`:""}${(o.tags||[]).map(k=>OBS_TAG[k]?`<span class="tag">${OBS_TAG[k]}</span>`:"").join("")}${o.m?`<br>${esc(o.m)}`:""}</span>`; }
+function obsModal(){
+  const e=S.obsEdit; if(!e || !(ONLINE&&S.tok)) return "";
+  const rec=(S.tlist||[]).find(r=>r.name===e.n), mine=rec?(rec.chosen||calc(rec).top):0;
+  return `<div class="mmodal noprint" data-act="obsclose"><div data-act="mnoop" class="obsed">
+    <div class="row between"><h3>${esc(e.n)} · 선생님 관찰 기록</h3><button class="btn ghost small" data-act="obsclose">✕ 닫기</button></div>
+    <p class="sub" style="margin:8px 0 0">${mine?`학생이 고른 유형은 <b>${mine}번 ${TYPES_K[mine].nick}</b>이에요. `:""}이 기록은 선생님만 볼 수 있고, 학생의 검사 결과는 바뀌지 않아요.</p>
+    <b class="h">선생님이 보기에 가까운 유형 <span class="sub" style="font-weight:400">확실하지 않으면 비워 두세요</span></b>
+    <div><button class="chip ${!e.t?"sel":""}" style="${!e.t?"background:var(--main)":""}" data-act="obst" data-v="0">정하지 않음</button>${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="chip ${e.t===t?"sel":""}" style="${e.t===t?`background:${TYPES_K[t].color}`:""}" data-act="obst" data-v="${t}">${t}번 ${TYPES_K[t].nick}</button>`).join("")}</div>
+    <b class="h">교실에서 보이는 모습 <span class="sub" style="font-weight:400">해당하는 것을 모두 눌러 주세요</span></b>
+    <div>${Object.keys(OBS_TAG).map(k=>`<button class="chip ${e.tags.includes(k)?"sel":""}" style="${e.tags.includes(k)?"background:var(--main)":""}" data-act="obstag" data-v="${k}">${OBS_TAG[k]}</button>`).join("")}</div>
+    <b class="h">메모 <span class="sub" style="font-weight:400">300자까지 · 친한 친구, 최근 있었던 일, 가정에서 들은 이야기 등</span></b>
+    <textarea id="obsm" maxlength="300" placeholder="예: 쉬는 시간에 주로 ○○와 보드게임을 함. 발표는 꺼리지만 모둠에서는 의견을 잘 냄.">${esc(e.m)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="obssave">저장하기</button><button class="btn ghost small" data-act="obsclear">기록 지우기</button></div>
+  </div></div>`;
+}
 // 종합 해석: 에니어그램 유형과 마음거리 결과를 함께 읽는다 (정해 둔 규칙으로 만드는 문장이며 AI가 쓰는 글이 아니다)
 const gStore = () => (S.mv&&S.mv.gender)||{};
 let gTimer=0;
 function mindInsight(mv,st){
-  const tOf={}; (S.tlist||[]).forEach(r=>{ tOf[r.name]=r.chosen||calc(r).top; });
+  const tOf={}, tSelf={}; (S.tlist||[]).forEach(r=>{ tOf[r.name]=tSelf[r.name]=r.chosen||calc(r).top; });
+  const OB=obsMap(), useObs=!!S.mObsT; if(useObs) Object.keys(OB).forEach(n=>{ if(OB[n].t) tOf[n]=OB[n].t; });
   const kids=st.kids, typed=kids.filter(n=>tOf[n]), cOf=n=>tOf[n]?TYPES_K[tOf[n]].center:"", CK=["gut","heart","head"];
   const CN={gut:"몸 중심",heart:"마음 중심",head:"머리 중심"}, CC={gut:"#b9553f",heart:"#c2952f",head:"#44708f"};
   const pct=(a,b)=>b?Math.round(a*100/b):0, say=(t,warn)=>`<div class="say${warn?" warn":""}">${t}</div>`;
@@ -2606,26 +2652,71 @@ function mindInsight(mv,st){
     if(r.far>=manyFar) why.push(`어색함을 많이 받음(${r.far})`); if(why.length && tOf[r.name]) care.push([r.name,tOf[r.name],why.join(", ")]); });
   const nb=x=>`<button class="nmb" style="font-weight:700" data-act="mperson" data-v="${esc(x)}">${esc(x)}</button>`;
   const p4=`<div class="pane" style="grid-column:1/-1"><h3>④ 살펴볼 학생과 그 학생의 유형</h3>
-    ${care.length?`<div style="overflow-x:auto"><table><tr><th style="text-align:left">학생</th><th style="text-align:left">신호</th><th style="text-align:left">이 유형이 힘들어하는 것</th><th style="text-align:left">이렇게 다가가 주세요</th></tr>
-      ${care.map(([x,t,w])=>`<tr><td style="text-align:left;white-space:nowrap">${nb(x)} <span class="sub">${t}번</span></td><td style="text-align:left">${w}</td><td style="text-align:left">${TYPES_K[t].hard}</td><td style="text-align:left">${TYPES_K[t].how}</td></tr>`).join("")}</table></div>`
+    ${care.length?`<div style="overflow-x:auto"><table><tr><th style="text-align:left">학생</th><th style="text-align:left">신호</th><th style="text-align:left">이 유형이 힘들어하는 것</th><th style="text-align:left">이렇게 다가가 주세요</th><th style="text-align:left">선생님 관찰</th></tr>
+      ${care.map(([x,t,w])=>`<tr><td style="text-align:left;white-space:nowrap">${nb(x)} <span class="sub">${t}번</span></td><td style="text-align:left">${w}</td><td style="text-align:left">${TYPES_K[t].hard}</td><td style="text-align:left">${TYPES_K[t].how}</td><td style="text-align:left;min-width:170px">${obsLine(x)} ${obsBtn(x)}</td></tr>`).join("")}</table></div>`
       :`<p class="sub" style="margin:0">지금은 따로 표시할 학생이 없어요.</p>`}
     <p class="sub" style="margin:8px 0 0">이름을 누르면 그 학생의 상세 보기가 열려요.</p></div>`;
   // ---------- 5. 서로 어색한 사이와 유형 ----------
   const fp=st.mutualFar.filter(p=>tOf[p[0]]&&tOf[p[1]]);
-  const p5=`<div class="pane"><h3>⑤ 서로 어색한 사이를 유형으로 읽기</h3>
-    ${fp.length?fp.map(([a,b])=>{ const ta=tOf[a], tb=tOf[b], ca=TYPES_K[ta].center, cb=TYPES_K[tb].center;
-      return `<div class="say warn"><b>${nb(a)} <span class="sub">${ta}번 ${TYPES_K[ta].nick}</span> ↔ ${nb(b)} <span class="sub">${tb}번 ${TYPES_K[tb].nick}</span></b><br>
-        · ${esc(a)}이(가) 힘들어하는 것: ${TYPES_K[ta].hard}<br>· ${esc(b)}이(가) 힘들어하는 것: ${TYPES_K[tb].hard}
-        ${ta===tb?`<br>· 같은 유형이라 바라는 것이 겹쳐 부딪힐 수 있어요. 역할을 나눠 주면 편해져요.`:ca!==cb&&PAIR[[ca,cb].sort().join("-")]?`<br>· ${PAIR[[ca,cb].sort().join("-")]}`:""}</div>`; }).join("")
+  const who=(x,t)=>`<div><b>${nb(x)}</b> <span class="tag" style="background:${TYPES_K[t].color}22;color:#2b2724">${t}번 ${TYPES_K[t].nick}</span>
+      <dl><dt>힘들어하는 것</dt><dd>${TYPES_K[t].hard}</dd><dt>이렇게 다가가 주세요</dt><dd>${TYPES_K[t].how}</dd></dl></div>`;
+  const p5=`<div class="pane" style="grid-column:1/-1"><h3>⑤ 서로 어색한 사이를 유형으로 읽기 <span class="sub" style="font-weight:400">${fp.length}쌍</span></h3>
+    ${fp.length?`<div class="fpairs">${fp.map(([a,b])=>{ const ta=tOf[a], tb=tOf[b], ca=TYPES_K[ta].center, cb=TYPES_K[tb].center;
+      const tip = ta===tb ? "같은 유형이라 바라는 것이 겹쳐 부딪힐 수 있어요. 역할을 나눠 주면 편해져요." : ca!==cb ? (PAIR[[ca,cb].sort().join("-")]||"") : `둘 다 ${CN[ca]}이라 비슷한 방식으로 반응해요. 같은 일에 함께 예민해질 수 있으니 한 사람씩 따로 이야기를 들어 주세요.`;
+      return `<div class="fp"><div class="two">${who(a,ta)}<div class="mid">↔</div>${who(b,tb)}</div>${tip?`<p class="tip"><b>실마리</b> ${tip}</p>`:""}</div>`; }).join("")}</div>`
       :`<p class="sub" style="margin:0">서로 어색한 거리로 고른 사이가 없어요.</p>`}
-    <p class="sub" style="margin:8px 0 0">유형은 실마리일 뿐이에요. 두 학생 사이에 실제로 있었던 일을 먼저 들어 주세요.</p></div>`;
+    <p class="sub" style="margin:8px 0 0">유형은 실마리일 뿐이에요. 두 학생 사이에 실제로 있었던 일을 먼저 들어 주세요. 이름을 누르면 그 학생의 상세 보기가 열려요.</p></div>`;
+  // ---------- 6. 선생님 관찰과 견주어 보기 ----------
+  const rowOf={}; rows.forEach(r=>rowOf[r.name]=r);
+  const avgNear=rows.length?rows.reduce((a,r)=>a+r.near,0)/rows.length:0, hiNear=Math.max(2,Math.ceil(avgNear));
+  const gaveNear=x=>st.names.filter(b=>b!==x&&st.get(x,b)&&st.get(x,b).d===1), farFrom=x=>kids.filter(b=>b!==x&&st.get(b,x)&&st.get(b,x).d===3);
+  const partners=x=>st.mutualFar.filter(p=>p.includes(x)).map(p=>p[0]===x?p[1]:p[0]);
+  const lst=a=>a.length?a.map(esc).join(", "):"없음";
+  const diffT=kids.filter(x=>OB[x]&&OB[x].t&&tSelf[x]&&OB[x].t!==tSelf[x]);
+  const cmp=[]; kids.forEach(x=>{ const o=OB[x], r=rowOf[x]; if(!o||!r) return; const T=o.tags||[], at=mindAtt(st,x), out=[];
+    if(T.includes("alone")||T.includes("quiet")){
+      if(r.near>=hiNear) out.push(["good",`혼자 있거나 조용해 보이지만 친구 ${r.near}명이 가까운 거리로 골랐어요. 스스로 혼자 있는 시간을 고르는 학생일 수 있어요. 억지로 어울리게 하기보다 편한 친구와 있는 시간을 지켜 주세요.`]);
+      else if(r.near===0||at<=lowAtt) out.push(["warn",`관찰과 검사 결과가 같아요. 받은 가까움 ${r.near}, 관심 받은 수 ${at}예요. 이 학생이 가깝다고 고른 친구(${lst(gaveNear(x))})와 먼저 짝이나 모둠으로 이어 주세요.`]);
+      else out.push(["",`받은 가까움 ${r.near}, 관심 받은 수 ${at}로 반 평균과 비슷해요. 조용하지만 관계는 이어져 있어요.`]); }
+    if(T.includes("lead")||T.includes("care")){
+      if(r.far>=manyFar) out.push(["warn",`이끌거나 챙기는 모습이 어떤 친구에게는 부담일 수 있어요. 어색하다고 고른 친구가 ${r.far}명이에요(${lst(farFrom(x))}). 도와주기 전에 "도와줄까?" 하고 묻는 연습을 함께 해 보세요.`]);
+      else if(r.near>=hiNear) out.push(["good",`친구들도 가깝게 느껴요(받은 가까움 ${r.near}). 눈에 잘 띄지 않는 학생을 이 학생의 모둠에 넣으면 도움이 돼요.`]);
+      else out.push(["",`이끌거나 챙기는 모습이 보이지만 받은 가까움은 ${r.near}로 많지 않아요. 애쓰는 만큼 돌려받지 못한다고 느낄 수 있으니 알아봐 주는 말을 건네 주세요.`]); }
+    if(T.includes("conflict")){
+      if(r.far>=manyFar) out.push(["warn",`검사에서도 어색함을 많이 받았어요(${r.far}명: ${lst(farFrom(x))}). 표에서 숫자를 눌러 까닭을 읽어 보세요.`]);
+      else out.push(["",`다툼은 보이지만 어색하다고 고른 친구는 ${r.far}명뿐이에요. 반 전체보다 특정 친구와의 일일 수 있어요${partners(x).length?`(서로 어색한 사이: ${lst(partners(x))})`:""}.`]); }
+    if(T.includes("tease")) out.push(["warn",`어색하다고 고른 친구: ${lst(farFrom(x))}. 이 학생이 어색하다고 고른 친구: ${lst(st.names.filter(b=>b!==x&&st.get(x,b)&&st.get(x,b).d===3))}. 까닭에 적힌 내용과 실제 있었던 일을 확인하고, 필요하면 학교 절차에 따라 도와주세요.`]);
+    if(T.includes("new")) out.push([r.near?"":"warn",`새로 온 학생이에요. 받은 가까움 ${r.near}, 관심 받은 수 ${at}. 이 학생이 가깝다고 고른 친구: ${lst(gaveNear(x))}.`]);
+    if(T.includes("watch")&&!out.length) out.push(["",`받은 가까움 ${r.near} · 받은 어색함 ${r.far} · 관심 받은 수 ${at} · 준 가까움 ${r.done?r.gNear:"-"} · 준 어색함 ${r.done?r.gFar:"-"}`]);
+    if(out.length) cmp.push([x,o,out]); });
+  const missed=rows.filter(r=>!OB[r.name] && (r.near===0||mindAtt(st,r.name)<=lowAtt||r.far>=manyFar)).map(r=>r.name);
+  const nObs=kids.filter(x=>OB[x]).length;
+  const p6=`<div class="pane" style="grid-column:1/-1"><h3>⑥ 선생님 관찰과 견주어 보기 <span class="sub" style="font-weight:400">관찰 기록 ${nObs}명</span></h3>
+    ${nObs?"":`<p class="sub" style="margin:0 0 8px">아직 관찰 기록이 없어요. 아래 이름 옆의 '적기'나, 선생님 모드의 반 표에서 학생마다 관찰 유형·교실에서 보이는 모습·메모를 적어 두면 여기에서 검사 결과와 견주어 드려요.</p>`}
+    <div class="row noprint" style="margin-bottom:6px"><span class="sub">해석에 쓰는 유형</span>
+      <button class="chip ${!useObs?"sel":""}" style="${!useObs?"background:var(--main)":""}" data-act="mobst" data-v="0">학생이 고른 유형</button>
+      <button class="chip ${useObs?"sel":""}" style="${useObs?"background:var(--main)":""}" data-act="mobst" data-v="1">선생님 관찰 유형 반영</button></div>
+    <p class="sub" style="margin:0 0 10px">'선생님 관찰 유형 반영'을 고르면, 관찰 유형을 적어 둔 학생은 그 유형으로 바꿔서 ①~⑤를 다시 계산해요. 두 가지를 번갈아 보면 해석이 얼마나 달라지는지 알 수 있어요.</p>
+    ${diffT.length?`<h4 style="margin:10px 0 6px">학생이 고른 유형과 선생님 관찰 유형이 다른 학생 <span class="sub" style="font-weight:400">${diffT.length}명</span></h4>
+      <div style="overflow-x:auto"><table><tr><th style="text-align:left">학생</th><th style="text-align:left">학생이 고른 유형</th><th style="text-align:left">선생님 관찰 유형</th><th style="text-align:left">살펴볼 점</th></tr>
+      ${diffT.map(x=>{ const a=tSelf[x], b=OB[x].t, same=TYPES_K[a].center===TYPES_K[b].center;
+        return `<tr><td style="text-align:left;white-space:nowrap">${nb(x)}</td><td style="text-align:left">${a}번 ${TYPES_K[a].nick}</td><td style="text-align:left">${b}번 ${TYPES_K[b].nick}</td>
+          <td style="text-align:left">${same?"같은 중심 안에서 다르게 보여요. 겉모습이 비슷해 헷갈리기 쉬운 사이예요.":"중심이 달라요. 학생이 '되고 싶은 나'를 골랐거나, 학교에서와 집에서의 모습이 다를 수 있어요."} 번호를 알려 주기보다 '내 유형 더 알아보기 → 비교 질문'을 다시 해 보게 하고, 왜 그렇게 골랐는지 물어봐 주세요.</td></tr>`; }).join("")}</table></div>`:""}
+    ${cmp.length?`<h4 style="margin:14px 0 6px">교실에서 보이는 모습과 검사 결과</h4><div class="fpairs">${cmp.map(([x,o,out])=>`<div class="fp" style="background:#fffdf9;border-color:var(--line)"><div><b>${nb(x)}</b> ${obsLine(x)} ${obsBtn(x)}</div>
+      ${out.map(([c,t])=>`<div class="say${c==="warn"?" warn":""}" style="margin:0;${c===""?"background:#f4f0e8":""}">${t}</div>`).join("")}</div>`).join("")}</div>`:""}
+    ${missed.length?`<h4 style="margin:14px 0 6px">관찰 기록은 없지만 검사에서 신호가 있는 학생 <span class="sub" style="font-weight:400">${missed.length}명</span></h4>
+      <p style="margin:0;line-height:2">${missed.map(x=>`${nb(x)} ${obsBtn(x,"관찰 적기")}`).join(" &nbsp;|&nbsp; ")}</p>
+      <p class="sub" style="margin:4px 0 0">선생님 눈에는 띄지 않았을 수 있는 학생이에요. 며칠 지켜본 뒤 관찰을 적어 두면 다음 회차와 견주기 좋아요.</p>`:""}
+    <p class="sub" style="margin:12px 0 0">관찰 기록을 적지 않은 학생: ${kids.filter(x=>!OB[x]).map(x=>`${esc(x)} ${obsBtn(x,"적기")}`).join(" · ")||"없어요"}</p></div>`;
+  if(useObs&&Object.keys(OB).some(n=>OB[n].t)) key.unshift(`지금은 <b class="k">선생님 관찰 유형을 반영</b>해서 계산했어요.`);
+  if(diffT.length) key.push(`학생이 고른 유형과 선생님 관찰 유형이 다른 학생이 ${diffT.length}명 있어요.`);
   if(fp.length) key.push(`서로 어색한 사이가 ${st.mutualFar.length}쌍 있어요.`);
   if(care.length) key.push(`먼저 살펴볼 학생이 ${care.length}명 있어요.`);
   return `<h2>종합 해석 <span class="sub" style="font-weight:400">에니어그램 유형 + 마음거리</span></h2>
     <div class="note"><b>읽기 전에</b><br>이 화면의 문장은 두 검사 결과를 정해 둔 기준으로 견주어 자동으로 만든 것이에요. 한 반의 인원은 적어서 우연히 생긴 차이일 수 있고, 에니어그램 유형도 학생이 스스로 답한 결과예요. '이 반은 이렇다'고 단정하는 근거가 아니라, 교실에서 살펴볼 실마리로 써 주세요. 학생들에게는 이 화면이 보이지 않아요.</div>
     ${typed.length<kids.length?`<p class="sub">유형을 알 수 없는 학생 ${kids.length-typed.length}명은 유형과 관련된 계산에서 빠졌어요.</p>`:""}
     ${key.length?`<div class="box good"><b>한눈에 보기</b><ul class="clean">${key.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
-    <div class="ins">${p1}${p2}${p3}${p4}${p5}</div>`;
+    <div class="ins">${p1}${p2}${p3}${p4}${p5}${p6}</div>`;
 }
 // 먼저 살펴보면 좋은 학생: 숫자만으로는 놓치기 쉬운 신호를 모아 보여 준다
 function mindCare(st){
@@ -3016,7 +3107,7 @@ function teacherLocal(){
 }
 
 const isTW = () => (ONLINE?!!S.tok:!!S.teacher) && (["teacher","guide","admin"].includes(S.view) || (S.view==="classview" && (ONLINE?cvIsTeacher():S.cvFrom==="teacher")));
-function render(){ setAud(S.rec ? S.rec.aud : S.aud); $app.innerHTML = V[S.view](); document.body.classList.toggle("tw", isTW()); saveView(); }
+function render(){ setAud(S.rec ? S.rec.aud : S.aud); $app.innerHTML = V[S.view]() + obsModal(); document.body.classList.toggle("tw", isTW()); saveView(); }
 /* 새로고침해도 보던 화면으로 돌아오도록, 지금 보는 화면을 이 탭에 적어 둔다 */
 let restoring=true;
 function saveView(){
@@ -3325,7 +3416,7 @@ Object.assign(A,{
     const name=document.getElementById("tcn").value.trim(); if(!name){ toast("반 이름을 적어 주세요"); return; }
     return tcall("createClass",{name},j=>{ S.tclasses=j.classes; S.tcls=j.code; S.tlist=[]; });
   },
-  topen(v){ return tcall("results",{code:v},j=>{ S.tcls=v; S.tlist=j.list.map(cleanRecord).filter(Boolean); const c=S.tclasses.find(x=>x.code===v); if(c){ c.count=S.tlist.length; c.share=j.share; } }); },
+  topen(v){ return tcall("results",{code:v},j=>{ S.tcls=v; S.tobs=j.obs||{}; S.tlist=j.list.map(cleanRecord).filter(Boolean); const c=S.tclasses.find(x=>x.code===v); if(c){ c.count=S.tlist.length; c.share=j.share; } }); },
   tpwform(){ S.tpwform=!S.tpwform; render(); const el=document.getElementById("tnp"); if(el) el.focus(); },
   tpwsave(){
     const password=document.getElementById("tnp").value;
@@ -3414,6 +3505,15 @@ Object.assign(A,{
   mround(v){ S.mRound=+v; S.mCell=null; S.mPair=""; render(); },
   mperson(n){ S.mSub="uni"; S.muSel=n; S.mCell=null; S.mPair=""; render(); const el=document.getElementById("msubs"); if(el) el.scrollIntoView({block:"start"}); },
   mumode(v){ S.muMode=v; render(); },
+  mobst(v){ S.mObsT = v==="1"; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  obsedit(n){ const o=obsOf(n)||{}; S.obsEdit={n,t:+o.t||0,tags:(o.tags||[]).slice(),m:o.m||""}; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  obssync(){ const el=document.getElementById("obsm"); if(el && S.obsEdit) S.obsEdit.m=el.value; },
+  obst(v){ if(!S.obsEdit) return; A.obssync(); S.obsEdit.t=+v||0; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  obstag(k){ if(!S.obsEdit) return; A.obssync(); const a=S.obsEdit.tags, i=a.indexOf(k); if(i<0) a.push(k); else a.splice(i,1); const y=window.scrollY; render(); window.scrollTo(0,y); },
+  obsclose(){ S.obsEdit=null; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  obssave(){ const e=S.obsEdit; if(!e) return; A.obssync(); const y=window.scrollY;
+    return tcall("setObs",{code:S.tcls,name:e.n,t:e.t,tags:e.tags,m:e.m},j=>{ S.tobs=j.obs||{}; if(S.mv) S.mv.obs=S.tobs; S.obsEdit=null; }).then(()=>window.scrollTo(0,y)); },
+  obsclear(){ const e=S.obsEdit; if(!e) return; if(!confirm(e.n+"의 관찰 기록을 지울까요?")) return; e.t=0; e.tags=[]; e.m=""; const el=document.getElementById("obsm"); if(el) el.value=""; return A.obssave(); },
   mgender(v){ if(!S.mv) return; const i=v.lastIndexOf("|"), n=v.slice(0,i), g=v.slice(i+1), o=Object.assign({},S.mv.gender||{}), y=window.scrollY, code=S.vcls;
     if(o[n]===g) delete o[n]; else o[n]=g; S.mv.gender=o; render(); window.scrollTo(0,y);
     // 여러 명을 이어서 누를 수 있게, 잠깐 기다렸다가 마지막 상태를 한 번에 저장한다
@@ -3489,6 +3589,7 @@ document.addEventListener("click",e=>{
   const f=A[b.dataset.act]; if(f) f(b.dataset.v);
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && S.obsEdit){ A.obsclose(); return; }
   if(e.key==="Escape" && (S.mCell||S.mPair||S.mTC)){ A.mclose(); return; }
   if(e.key!=="Enter") return;
   if(e.target.id==="nm"||e.target.id==="cc"||e.target.id==="pn") A.start(); else if(e.target.id==="pw") A.pw();
