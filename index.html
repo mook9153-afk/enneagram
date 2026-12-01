@@ -2163,12 +2163,28 @@ function loadTalk(){
   const me=cvMe();
   const p = cvIsTeacher() ? api("talkList",{token:S.tok,code:S.vcls})
           : me ? api("talkView",{code:S.vcls,name:me.name,pin:me.pin||""}) : Promise.resolve({noMe:true});
-  return p.then(j=>{ S.tv=j; if(me && !j.noMe){ setDone(me.id,"t",!!j.mine); if(j.mine && !S.tedit){ S.tsame=j.mine.same||""; S.tdiff=j.mine.diff||""; } } },e=>{ S.tvErr=e.message; })
+  return p.then(j=>{ S.tv=j; if(me && !j.noMe){ setDone(me.id,"t",!!j.mine); if(j.mine && !S.tedit){ S.tsame=j.mine.same||""; S.tdiff=j.mine.diff||""; S.tother=j.mine.other||""; } } },e=>{ S.tvErr=e.message; })
           .then(()=>{ if(S.view==="classview") render(); });
 }
 function talkCommon(print){ const wl=n=>print?`<div class="wl"></div>`.repeat(n):"";
   return `<div class="box"><b style="font-size:1.08rem">모두 함께 생각해 볼 질문</b> <span class="sub">세 모둠 모두 같은 질문에 답해요. 나중에 모둠끼리 답을 견주어 봐요.</span>
     <ol class="talkq">${TALK_COMMON.map(x=>`<li>${x}${wl(2)}</li>`).join("")}</ol></div>`; }
+// 이야기하는 방법과 약속 (학생 화면·활동지 공통)
+function talkHow(print){
+  return `<div class="note"><b>이야기하는 방법</b>
+    <ol class="talkq" style="margin:6px 0 0">
+      <li><b>함께 읽고 나눠요.</b> '모두가 함께 생각해 볼 질문'과 '우리 모둠 핵심 질문'을 하나씩 소리 내어 읽고, 돌아가며 내 생각을 말해요.</li>
+      <li><b>닮은 점과 다른 점을 찾아요.</b> 친구의 말이 내 마음과 같으면 "맞아, 나도!", 다르면 "나는 조금 달라" 하고 말해 줘요. 우리 모둠의 공통점과, 유형마다 다른 점을 찾아봐요.</li>
+      <li><b>답을 적어요.</b> 이야기를 다 나눈 뒤 '이야기를 마치며'의 질문에 내 답을 ${print?"적어요":"적어서 선생님께 보내요"}.</li>
+    </ol>
+    <p style="margin:10px 0 0"><b>우리의 약속</b></p>
+    <ul class="clean" style="margin:4px 0 0">
+      <li>한 사람이 말할 때는 끝까지 들어요. 모두가 한 번씩은 말할 수 있게 차례를 지켜요.</li>
+      <li>맞고 틀린 답은 없어요. 말하기 어려운 질문은 "다음에 말할게" 하고 넘어가도 괜찮아요.</li>
+      <li>친구의 이야기를 놀리거나 "넌 ○번이라서 그래" 하고 단정 짓지 않아요.</li>
+      <li>여기서 들은 친구의 이야기는 다른 곳에서 함부로 옮기지 않아요.</li>
+    </ul></div>`;
+}
 function talkWrap(print){ const wl=n=>print?`<div class="wl"></div>`.repeat(n):"";
   return `<div class="box good"><b style="font-size:1.08rem">이야기를 마치며</b><ol class="talkq">${TALK_WRAP.map(x=>`<li>${x}${wl(2)}</li>`).join("")}</ol></div>`; }
 function studentTalk(tv, me){
@@ -2179,20 +2195,20 @@ function studentTalk(tv, me){
   const mates=(S.cvList||[]).filter(x=>centerOf(x.t)===k && x.name!==me.name).sort((a,b)=>byNo(a.name,b.name));
   s+=`<div class="calm"><b>${esc(me.name)}</b> 친구는 <b>${t}번 ${TYPES_K[t].nick}</b>, <b style="color:${TALK[k].color}">${C.name} 모둠</b>이에요.
       ${mates.length?`<br><span class="sub">같은 모둠 친구: ${mates.map(x=>`${esc(x.name)}(${x.t}번)`).join(", ")}</span>`:""}</div>
-    <div class="note"><b>이야기하는 방법</b><br>질문을 하나씩 읽고 돌아가며 말해요. 친구의 말이 내 마음과 같으면 "맞아, 나도!", 다르면 "나는 조금 달라" 하고 말해 줘요. 맞고 틀린 답은 없어요. 친구의 이야기를 놀리거나 "넌 ○번이라서 그래" 하고 단정 짓지 않아요.</div>
-    ${talkCommon(false)}${talkSheet(k,t)}${talkWrap(false)}`;
-  if(!tv.tab && !tv.mine) return s+`<div class="note">선생님이 아직 적어 내는 칸을 열지 않았어요.</div>`;
+    ${talkHow(false)}
+    ${talkCommon(false)}${talkSheet(k,t)}`;
+  const F=[["tksame","same",S.tsame,"예: 화가 나면 다들 몸이 먼저 뜨거워진다고 했어요."],["tkdiff","diff",S.tdiff,"예: 8번 친구는 바로 말하는데, 9번 친구는 그냥 넘어간대요."],["tkother","other",S.tother,"예: 머리 모둠은 걱정될 때 미리 알아본다는데, 우리는 일단 해 본대요."]];
   const editing = tv.tab && (!tv.mine || S.tedit);
-  if(tv.mine && !editing) s+=`<div class="box good"><b>내가 적어 낸 것</b><ul class="clean"><li><b>우리 모둠의 공통점:</b> ${esc(tv.mine.same)||"-"}</li><li><b>다른 모둠과 다른 점:</b> ${esc(tv.mine.diff)||"-"}</li></ul>
+  if(!tv.tab && !tv.mine) return s+talkWrap(false)+`<div class="note">선생님이 아직 답을 적어 내는 칸을 열지 않았어요.</div>`;
+  if(editing) s+=`<div class="box good"><b style="font-size:1.08rem">이야기를 마치며</b>
+      <p class="sub" style="margin:4px 0 0">이야기를 다 나눈 뒤, 아래 질문에 내 답을 적어서 선생님께 보내요. 짧게 적어도 괜찮아요.</p>
+      <ol class="talkq">${TALK_WRAP.map((q,i)=>`<li><label for="${F[i][0]}">${q}</label>
+        <textarea id="${F[i][0]}" rows="2" maxlength="200" placeholder="${F[i][3]}" style="margin-top:6px">${esc(F[i][2]||"")}</textarea></li>`).join("")}</ol>
+      <p class="sub">내가 쓴 글은 선생님에게 <b>내 이름과 함께</b> 보여요. 선생님이 반 전체와 함께 볼 수도 있어요.</p>
+      <div class="row"><button class="btn" data-act="tksend">답 보내기</button>${tv.mine?`<button class="btn ghost" data-act="tkcancel">그만두기</button>`:""}</div></div>`;
+  else s+=`<div class="box good"><b style="font-size:1.08rem">이야기를 마치며 · 내가 적어 낸 답</b>
+      <ol class="talkq">${TALK_WRAP.map((q,i)=>`<li>${q}<div style="margin-top:4px;padding:8px 12px;background:#fffdf9;border-radius:10px;border:1px solid var(--line)">${esc(tv.mine[F[i][1]]||"")||`<span class="sub">적지 않았어요</span>`}</div></li>`).join("")}</ol>
       ${tv.tab?`<button class="btn ghost small" data-act="tkedit">고치기</button>`:""}</div>`;
-  if(editing) s+=`
-    <div class="qstem q2">이야기를 마친 뒤 적어 보내요</div>
-    <label for="tksame"><b>우리 모둠의 공통점 한 가지</b></label>
-    <textarea id="tksame" rows="2" maxlength="150" placeholder="예: 화가 나면 다들 몸이 먼저 뜨거워진다고 했어요.">${esc(S.tsame||"")}</textarea>
-    <p></p><label for="tkdiff"><b>다른 모둠(또는 다른 유형)과 달랐던 점 한 가지</b></label>
-    <textarea id="tkdiff" rows="2" maxlength="150" placeholder="예: 머리 모둠은 걱정될 때 미리 알아본다는데, 우리는 일단 해 본대요.">${esc(S.tdiff||"")}</textarea>
-    <p class="sub">내가 쓴 글은 선생님에게 <b>내 이름과 함께</b> 보여요. 선생님이 반 전체와 함께 볼 수도 있어요.</p>
-    <div class="row"><button class="btn" data-act="tksend">적은 것 보내기</button>${tv.mine?`<button class="btn ghost" data-act="tkcancel">그만두기</button>`:""}</div>`;
   return s;
 }
 function teacherTalk(tv){
@@ -2202,51 +2218,51 @@ function teacherTalk(tv){
   tv.list.slice().sort((a,b)=>byNo(a.name,b.name)).forEach(x=>{ (got[centerOf(x.type)]||got.none).push(x); });
   const keys=["gut","heart","head"];
   // 같은 중심 학생을 4~6명씩 작은 모둠으로 나눈다
-  const size=[4,5,6].includes(S.tkSize)?S.tkSize:5, mix=S.tkMix===true;
-  const split=list=>{ const n=list.length; if(!n) return []; let g=Math.max(1,Math.round(n/size)); while(n/g>6) g++; while(g>1 && n/g<4) g--;
+  const size=[4,5,6,7].includes(S.tkSize)?S.tkSize:5, mix=S.tkMix===true;
+  const split=list=>{ const n=list.length; if(!n) return []; let g=Math.max(1,Math.round(n/size)); while(n/g>7) g++; while(g>1 && n/g<4) g--;
     const out=Array.from({length:g},()=>[]), by=list.slice().sort((a,b)=>a.t-b.t||byNo(a.name,b.name));
     if(mix) by.forEach((x,i)=>out[i%g].push(x));                       // 유형 순으로 한 명씩 돌아가며 나눠 주면 유형이 고루 섞인다
     else return sameSplit(by);
     return out.map(a=>a.sort((x,y)=>byNo(x.name,y.name))); };
   // 같은 유형끼리: 유형마다 한 모둠을 만들고, 7명 이상이면 나누고, 4명이 안 되는 유형은 같은 중심의 작은 모둠과 합친다
   const sameSplit=by=>{ let gs=[]; const types=[...new Set(by.map(x=>x.t))];
-    types.forEach(t=>{ const a=by.filter(x=>x.t===t), n=a.length; let g=Math.max(1,Math.round(n/size)); while(n/g>6) g++; while(g>1 && n/g<4) g--;
+    types.forEach(t=>{ const a=by.filter(x=>x.t===t), n=a.length; let g=Math.max(1,Math.round(n/size)); while(n/g>7) g++; while(g>1 && n/g<4) g--;
       const per=Math.ceil(n/g); for(let i=0;i<g;i++) gs.push(a.slice(i*per,(i+1)*per)); });
     gs=gs.filter(a=>a.length);
     for(;;){ const small=gs.filter(a=>a.length<4).sort((a,b)=>a.length-b.length)[0]; if(!small || gs.length<2) break;
-      const rest=gs.filter(a=>a!==small).sort((a,b)=>a.length-b.length), to=rest.find(a=>a.length+small.length<=6) || (rest[0].length+small.length<=7?rest[0]:null);
+      const rest=gs.filter(a=>a!==small).sort((a,b)=>a.length-b.length), to=rest.find(a=>a.length+small.length<=7);
       if(!to) break; to.push(...small); gs=gs.filter(a=>a!==small); }
     return gs.map(a=>a.sort((x,y)=>x.t-y.t||byNo(x.name,y.name))).sort((a,b)=>a[0].t-b[0].t); };
   return `<h2>중심별 이야기 나누기</h2>
     <p class="sub noprint">몸·마음·머리 중심끼리 모여 핵심 질문으로 이야기하며 유형별 공통점과 차이점을 찾는 활동이에요. [활동지로 인쇄하기]를 누르면 모둠 명단과 질문, 적는 칸이 종이로 나와요.</p>
     <div class="row between noprint" style="padding:12px 0;border-bottom:1px solid var(--line)">
-      <div style="flex:1;min-width:200px"><b>학생 화면의 이 활동: ${tv.tab?"켜짐":"꺼짐"}</b><br><span class="sub">켜면 학생 메뉴에 '중심별 이야기 나누기'가 보이고, 자기 모둠의 질문을 보고 공통점·다른 점을 적어 낼 수 있어요.</span></div>
+      <div style="flex:1;min-width:200px"><b>학생 화면의 이 활동: ${tv.tab?"켜짐":"꺼짐"}</b><br><span class="sub">켜면 학생 메뉴에 '중심별 이야기 나누기'가 보이고, 자기 모둠의 질문을 보고 '이야기를 마치며'의 세 질문에 답을 적어 낼 수 있어요.</span></div>
       <button class="btn ${tv.tab?"ghost":""} small" data-act="tkset">${tv.tab?"끄기":"켜기"}</button></div>
     <div class="row noprint" style="margin:12px 0"><button class="btn" data-act="print">활동지로 인쇄하기</button><button class="btn ghost small" data-act="cvtab" data-v="talk">새로 고침</button></div>
     <h3>모둠 나누기 <span class="sub" style="font-weight:400">검사를 마친 ${S.tlist.length}명</span></h3>
     <div class="row noprint" style="margin:0 0 6px"><span class="sub">한 모둠 인원</span>
-      ${[4,5,6].map(n=>`<button class="chip ${size===n?"sel":""}" style="${size===n?"background:var(--main)":""}" data-act="tksize" data-v="${n}">${n}명쯤</button>`).join("")}
+      ${[4,5,6,7].map(n=>`<button class="chip ${size===n?"sel":""}" style="${size===n?"background:var(--main)":""}" data-act="tksize" data-v="${n}">${n}명쯤</button>`).join("")}
       <span class="sub" style="margin-left:10px">나누는 방법</span>
       <button class="chip ${!mix?"sel":""}" style="${!mix?"background:var(--main)":""}" data-act="tkmix" data-v="0">같은 유형끼리</button>
       <button class="chip ${mix?"sel":""}" style="${mix?"background:var(--main)":""}" data-act="tkmix" data-v="1">유형을 섞어서</button></div>
-    <p class="sub" style="margin:0 0 8px"><b>같은 유형끼리</b>: 몸·마음·머리 중심 안에서 같은 번호끼리 한 모둠이 돼요. 한 유형이 7명 이상이면 둘로 나누고, 4명이 안 되는 유형은 같은 중심의 다른 작은 모둠과 합쳐서 4~6명을 맞춰요. <b>유형을 섞어서</b>: 한 모둠에 그 중심의 세 유형이 고루 들어가요.</p>
+    <p class="sub" style="margin:0 0 8px"><b>같은 유형끼리</b>: 몸·마음·머리 중심 안에서 같은 번호끼리 한 모둠이 돼요. 한 모둠은 4명에서 최대 7명까지예요. 한 유형이 8명 이상이면 둘로 나누고, 4명이 안 되는 유형은 같은 중심의 다른 작은 모둠과 합쳐요(합쳐도 7명을 넘지 않게). <b>유형을 섞어서</b>: 한 모둠에 그 중심의 세 유형이 고루 들어가요.</p>
     ${keys.map(k=>{ const parts=split(groups[k]);
       return `<div class="box" style="border-left:6px solid ${TALK[k].color}"><b>${CENTER[k].name}</b> <span class="sub">${groups[k].length}명 · ${parts.length>1?parts.length+"개 모둠으로 나눔":"한 모둠"}</span>
-      ${groups[k].length?parts.map((g,i)=>`<div style="margin-top:6px;padding-top:6px;${i?"border-top:1px dashed var(--line)":""}"><b>${CENTER[k].name.replace(/\(.*?\)/,"").replace(" 중심","")} ${parts.length>1?(i+1)+"모둠":"모둠"}</b> <span class="sub">${g.length}명 · ${[...new Set(g.map(x=>x.t))].sort().map(t=>`${t}번 ${TYPES_K[t].nick}`).join(" + ")}</span>${g.length<4&&groups[k].length>=4?` <span class="tag" style="background:#fdecd6;color:#7a4a12">4명이 안 돼요 · 옆 모둠과 함께 앉아도 좋아요</span>`:g.length>6?` <span class="tag" style="background:#fdecd6;color:#7a4a12">7명이에요 · 둘로 나눠도 좋아요</span>`:""}<br>${g.map(x=>`${esc(x.name)}<span class="sub">(${x.t})</span>`).join(", ")}</div>`).join(""):`<div class="sub" style="margin-top:4px">아직 없어요</div>`}
-      ${groups[k].length&&groups[k].length<4?`<div class="sub" style="margin-top:6px">4명이 안 돼요. 그대로 작은 모둠으로 하거나 선생님이 함께 앉아 이야기해 주세요.</div>`:groups[k].length===7?`<div class="sub" style="margin-top:6px">7명은 4~6명으로 똑같이 나눌 수 없어서 한 모둠으로 두었어요. 4명과 3명으로 나눠도 돼요.</div>`:""}</div>`; }).join("")}
+      ${groups[k].length?parts.map((g,i)=>`<div style="margin-top:6px;padding-top:6px;${i?"border-top:1px dashed var(--line)":""}"><b>${CENTER[k].name.replace(/\(.*?\)/,"").replace(" 중심","")} ${parts.length>1?(i+1)+"모둠":"모둠"}</b> <span class="sub">${g.length}명 · ${[...new Set(g.map(x=>x.t))].sort().map(t=>`${t}번 ${TYPES_K[t].nick}`).join(" + ")}</span>${g.length<4&&groups[k].length>=4?` <span class="tag" style="background:#fdecd6;color:#7a4a12">4명이 안 돼요 · 옆 모둠과 함께 앉아도 좋아요</span>`:""}<br>${g.map(x=>`${esc(x.name)}<span class="sub">(${x.t})</span>`).join(", ")}</div>`).join(""):`<div class="sub" style="margin-top:4px">아직 없어요</div>`}
+      ${groups[k].length&&groups[k].length<4?`<div class="sub" style="margin-top:6px">4명이 안 돼요. 그대로 작은 모둠으로 하거나 선생님이 함께 앉아 이야기해 주세요.</div>`:""}</div>`; }).join("")}
     <p class="sub">모둠은 번호 순서와 유형을 바탕으로 자동으로 나눈 것이에요. 서로 어색한 학생이 같은 모둠이 되었다면 마음거리 결과를 보고 바꿔 주세요. 인쇄하면 이 명단이 그대로 나와요.</p>
     <h3>진행 순서</h3>
     <ol class="talkq"><li>모둠별로 모여 앉아요. (5분)</li><li>'모두 함께 생각해 볼 질문'에 돌아가며 답해요. (10분)</li><li>'우리 모둠 핵심 질문'과 '유형별 질문'으로 이야기해요. (15분)</li><li>'이야기를 마치며'로 공통점과 다른 점을 정리해요. (5분)</li><li>모둠별로 발표하고, 같은 질문에 대한 세 모둠의 답을 견주어 봐요. (10분)</li></ol>
     <div class="pb"></div>
     <h3>활동지</h3>
-    <div class="note"><b>이야기하는 방법</b><br>질문을 하나씩 읽고 돌아가며 말해요. 친구의 말이 내 마음과 같으면 "맞아, 나도!", 다르면 "나는 조금 달라" 하고 말해 줘요. 맞고 틀린 답은 없어요. 친구의 이야기를 놀리거나 단정 짓지 않아요.</div>
+    ${talkHow(true)}
     ${talkCommon(true)}
     ${keys.map(k=>`<div class="pb"></div>${talkSheet(k,0)}`).join("")}
     <div class="pb"></div>${talkWrap(true)}
     <div class="noprint">
     <h2>아이들이 적어 낸 것 <span class="sub" style="font-weight:400">${tv.list.length}명</span></h2>
     ${tv.list.length?keys.concat(got.none.length?["none"]:[]).map(k=>`<div class="box" style="border-left:6px solid ${k==="none"?"#b9afa2":TALK[k].color}"><b>${k==="none"?"유형을 알 수 없음":CENTER[k].name+" 모둠"}</b> <span class="sub">${got[k].length}명</span>
-      ${got[k].length?`<ul class="clean">${got[k].map(x=>`<li><b>${esc(x.name)}</b>${x.type?` <span class="sub">${x.type}번</span>`:""}<br><span class="sub">공통점</span> ${esc(x.same)||"-"}<br><span class="sub">다른 점</span> ${esc(x.diff)||"-"}</li>`).join("")}</ul>`:`<p class="sub" style="margin:4px 0 0">아직 없어요</p>`}</div>`).join("")
+      ${got[k].length?`<ul class="clean">${got[k].map(x=>`<li><b>${esc(x.name)}</b>${x.type?` <span class="sub">${x.type}번</span>`:""}<br><span class="sub">① 우리 모둠의 공통점</span> ${esc(x.same)||"-"}<br><span class="sub">② 유형마다 달랐던 점</span> ${esc(x.diff)||"-"}<br><span class="sub">③ 다른 중심 모둠을 듣고</span> ${esc(x.other||"")||"-"}</li>`).join("")}</ul>`:`<p class="sub" style="margin:4px 0 0">아직 없어요</p>`}</div>`).join("")
       :`<p class="sub">아직 낸 학생이 없어요.</p>`}
     </div>`;
 }
@@ -3522,10 +3538,10 @@ Object.assign(A,{
   tkcancel(){ S.tedit=false; render(); },
   async tksend(){
     const me=cvMe(); if(!me) return;
-    const same=(S.tsame||"").trim(), diff=(S.tdiff||"").trim();
-    if(same.length<2 && diff.length<2){ toast("찾은 것을 한 가지 이상 적어 주세요"); return; }
+    const same=(S.tsame||"").trim(), diff=(S.tdiff||"").trim(), other=(S.tother||"").trim();
+    if(same.length<2 && diff.length<2 && other.length<2){ toast("질문 가운데 하나 이상에 답을 적어 주세요"); return; }
     toast("보내는 중이에요…");
-    try{ await api("talkSubmit",{code:S.vcls,name:me.name,pin:me.pin||"",same,diff}); }catch(e){ toast(e.message); return; }
+    try{ await api("talkSubmit",{code:S.vcls,name:me.name,pin:me.pin||"",same,diff,other}); }catch(e){ toast(e.message); return; }
     S.tedit=false; await loadTalk(); toast("선생님께 보냈어요");
   },
   tmind(v){ A.classview(v); return A.cvtab("mind"); },
@@ -3632,6 +3648,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="gwhy") S.gtext=e.target.value;
   if(e.target.id==="tksame") S.tsame=e.target.value;
   if(e.target.id==="tkdiff") S.tdiff=e.target.value;
+  if(e.target.id==="tkother") S.tother=e.target.value;
   if(e.target.dataset && e.target.dataset.mwhy){ const n=e.target.dataset.mwhy; S.md[n]={...(S.md[n]||{d:2,w:0}),why:e.target.value}; }
   if((e.target.id==="nm"||e.target.id==="cc"||e.target.id==="pn") && S.found){ S.found=null; S.retake=false; }
   if(e.target.id==="pledge" && S.rec && !S.from){ S.rec.pledge=e.target.value; saveRecord(S.rec); pushSoon(S.rec); }
