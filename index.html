@@ -233,7 +233,7 @@ body.tw .tw2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:s
 .mguide{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 16px;align-items:start}
 .mguide .box{margin-top:0}
 .mguide ul{margin:6px 0 0}
-.mul{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+.mul{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
 .mgrp>div{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:12px 14px;margin-bottom:12px}
 .mgrp h4{margin:0 0 6px;font-size:1rem}
 .mgrp .g{padding:8px 0;border-top:1px solid var(--line);line-height:1.9}
@@ -2296,12 +2296,15 @@ function mindUniverse(st){
     <svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:760px;display:block;margin:6px auto" role="img" aria-label="우리 반 마음거리 관계 그림">
       <defs>${mk("mk-n","#8fb3a3")}${mk("mk-f","#cf8a78")}${mk("mk-w","#c2952f")}</defs>${lines}${nodes}</svg></div>
     ${(()=>{ const G=mindGroups(st), nb=n=>`<button class="nmb" data-act="musel" data-v="${esc(n)}">${esc(n)}</button>`;
-      return `<div class="mgrp"><div><h4>무리 <span class="sub" style="font-weight:400">${G.groups.length}개</span></h4>
-        ${G.groups.length?G.groups.map(x=>`<div class="g"><b>${nb(x.center)}</b> <span class="sub">가운데</span><br>${x.mem.map(nb).join(" ")}</div>`).join(""):`<p class="sub" style="margin:0">아직 서로 가까운 사이가 없어요.</p>`}
-        <p class="sub" style="margin:8px 0 0">서로 가까운 사이가 가장 많은 학생을 가운데에 두고, 그 학생과 서로 가깝다고 고른 친구들을 묶었어요.</p></div>
+      return `<div class="mgrp"><div style="background:#eef3ee;border-color:#b9cfc3"><h4>무리란?</h4>
+        <p style="margin:0;font-size:.93rem;line-height:1.65"><b>서로 가깝다고 고른 친구들의 묶음</b>이에요. 한쪽만 가깝다고 고른 것은 넣지 않고, 두 학생이 <b>서로</b> 가까운 거리로 골랐을 때만 이어져요. 그림에서는 굵은 녹색 선이에요.</p>
+        <p class="sub" style="margin:8px 0 0;line-height:1.6"><b>이렇게 묶었어요</b><br>① 서로 가까운 친구가 가장 많은 학생을 찾아 '가운데'에 둬요.<br>② 그 학생과 서로 가깝다고 고른 친구들을 한 무리로 묶어요.<br>③ 남은 학생들로 같은 일을 되풀이해요.</p>
+        <p class="sub" style="margin:8px 0 0;line-height:1.6"><b>이렇게 읽어요</b><br>· 가운데 학생은 그 무리에서 친구들을 이어 주는 학생이에요. 대장이라는 뜻은 아니에요.<br>· 같은 무리 친구끼리 모두 서로 가까운 것은 아니에요. 가운데 학생과 가까운 친구들이에요.<br>· 한 학생은 한 무리에만 넣었어요. 다른 무리 친구와도 가까울 수 있어요.<br>· 쉬는 시간에 실제로 함께 노는 모습과 견주어 보세요.</p></div>
+        <div><h4>우리 반 무리 <span class="sub" style="font-weight:400">${G.groups.length}개</span></h4>
+        ${G.groups.length?G.groups.map((x,i)=>`<div class="g"><span class="sub">무리 ${i+1} · ${x.mem.length+1}명</span><br><b>${nb(x.center)}</b> <span class="tag" style="background:#dcecdf;color:#1f4a3a">가운데</span><br><span class="sub">서로 가까운 친구</span> ${x.mem.map(nb).join(" ")}</div>`).join(""):`<p class="sub" style="margin:0">아직 서로 가까운 사이가 없어요.</p>`}</div>
         <div><h4>무리에 들지 않은 학생 <span class="sub" style="font-weight:400">${G.alone.length}명</span></h4>
         <div style="line-height:1.9">${G.alone.map(nb).join(" ")||`<span class="sub">없어요</span>`}</div>
-        <p class="sub" style="margin:8px 0 0">서로 가까운 사이가 아직 없거나, 가까운 친구가 이미 다른 무리에 든 학생이에요.</p></div></div>`; })()}</div>
+        <p class="sub" style="margin:8px 0 0;line-height:1.6">서로 가깝다고 고른 친구가 아직 없거나, 그 친구가 이미 다른 무리에 묶인 학생이에요. 혼자 지낸다는 뜻은 아니니, 이름을 눌러 상세 보기에서 누구와 가까운지 확인해 보세요. 서로 가까운 친구가 한 명도 없는 학생은 전체 보기의 '먼저 살펴보면 좋은 학생'에 나와요.</p></div></div>`; })()}</div>
     <p class="sub">굵은 녹색 선은 서로 가까운 사이, 가는 녹색 화살표는 한쪽만 가깝다고 고른 사이예요. 붉은 점선은 어색한 사이(굵으면 서로), 노란 점선 화살표는 친해지고 싶은 마음이에요.<br>
       노란 테두리는 가까운 거리로 고름을 받지 못한 학생, 회색은 아직 응답하지 않은 학생이에요.${st.tn?" 파란 동그라미는 선생님이에요.":""}</p>
     ${sel?(()=>{ const r=st.rows.find(x=>x.name===sel), pick=(f)=>st.names.filter(n=>n!==sel&&f(n)).map(esc).join(", ")||"없음";
