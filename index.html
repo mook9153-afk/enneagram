@@ -197,6 +197,11 @@ th{font-size:.9rem}
 .tsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
 .snav button.tsw.yes{border-color:#4f8a70;background:#dcecdf;color:#1f4a3a}
 .tsw.yes i{background:#2f6d57}.tsw.yes i::after{left:18px}
+.foldh{display:flex;align-items:center;gap:10px;font-size:1.1rem;font-weight:700;cursor:pointer;user-select:none;margin:-4px -6px;padding:4px 6px;border-radius:10px}
+.foldh:hover{background:#f1ede4}
+.foldh i{font-style:normal;font-size:.8rem;color:var(--main-d);width:14px;flex:none}
+.foldh .sub{font-weight:400;font-size:.9rem}
+.foldh em{margin-left:auto;font-style:normal;font-weight:400;font-size:.84rem;color:var(--sub)}
 .onoff{display:inline-block;font-size:.8rem;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:1px}
 .onoff.on{background:#dcecdf;color:#1f4a3a}.onoff.off{background:#ebe5da;color:#6b6259}
 .snavkey{font-size:.82rem;color:var(--sub);margin:-8px 0 14px}
@@ -1681,10 +1686,14 @@ function tSummary(list, showCls){
         <div class="row" style="margin-top:6px">${(group[t]||[]).map(x=>`<button class="chip" data-act="trec" data-v="${esc(x.r.id)}">${esc(x.r.name)}${showCls?` <span class="sub">${esc(x.r.cls||"-")}</span>`:""}</button>`).join("")||`<span class="sub">아직 없어요</span>`}</div>
       </div>`).join("")}`;
 }
+// 선생님 화면의 접는 칸: 제목을 누르면 펼쳐지고 다시 누르면 접힌다 (기기에 기억해 둔다)
+const tOpen = k => !!store.get("ennea_topen",{})[k];
+const foldCard = (k,title,body,cls,id) => `<div class="card${cls?" "+cls:""}"${id?` id="${id}"`:""}>
+    <div class="foldh" data-act="tfold" data-v="${k}" role="button" aria-expanded="${tOpen(k)}"><i>${tOpen(k)?"▼":"▶"}</i><span>${title}</span><em class="noprint">${tOpen(k)?"접기":"눌러서 펼치기"}</em></div>
+    ${tOpen(k)?`<div style="margin-top:14px">${body}</div>`:""}
+  </div>`;
 function tTable(list, title, buttons){
-  return !list.length ? "" : `<div class="card" id="ttable">
-    <h2 style="margin-top:0">${esc(title)} 표</h2>
-    <div style="overflow-x:auto"><table>
+  return !list.length ? "" : foldCard("tbl",`${esc(title)} 표 <span class="sub">${list.length}명</span>`,`<div style="overflow-x:auto"><table>
       <tr><th>이름</th><th>최종</th><th>검사지</th><th>느낌</th><th>마음질문</th><th>1~9번 점수</th><th class="noprint"></th></tr>
       ${list.map(x=>`<tr><td>${esc(x.r.name)}<br><span class="sub">${esc(x.r.date)}${ONLINE?"":" · "+esc(x.r.cls||"-")}</span></td>
         <td><b>${x.t}번</b>${x.r.chosen&&x.r.chosen!==x.c.top?`<br><span class="sub">스스로 선택<br>(종합 ${x.c.top}번)</span>`:""}</td>
@@ -1698,8 +1707,7 @@ function tTable(list, title, buttons){
       <button class="btn ghost small" data-act="csv">엑셀(CSV)로 저장</button>
       <button class="btn ghost small" data-act="print">인쇄하기</button>
       ${buttons||""}
-    </div>
-  </div>`;
+    </div>`,"","ttable");
 }
 
 V.teacher = () => ONLINE ? teacherOnline() : teacherLocal();
@@ -1803,9 +1811,8 @@ function teacherTipInner(type){
 }
 // 선생님용: 느낌 찾기를 읽어 주는 방법
 function feelGuideCard(){
-  return `<div class="card noprint">
-    <details><summary style="font-size:1.1rem;font-weight:700;cursor:pointer">느낌 찾기 읽어 주기 (선생님용 안내)</summary>
-    <p>느낌 찾기는 글로 읽기만 하면 잘 와닿지 않아요. 선생님이 <b>그 상황처럼 실감 나게</b> 읽어 주실 때 아이들의 몸과 마음이 반응합니다. 아이들 화면에도 '선생님이 읽어 주실 때 함께 해요'라고 안내됩니다.</p>
+  return foldCard("feel","느낌 찾기 읽어 주기 (선생님용 안내)",`
+    <p style="margin-top:0">느낌 찾기는 글로 읽기만 하면 잘 와닿지 않아요. 선생님이 <b>그 상황처럼 실감 나게</b> 읽어 주실 때 아이들의 몸과 마음이 반응합니다. 아이들 화면에도 '선생님이 읽어 주실 때 함께 해요'라고 안내됩니다.</p>
     <div class="box good"><b>읽기 전에</b><ul class="clean">
       <li>"지금부터 듣는 말은 <b>진짜가 아니에요.</b> 내 마음을 알아보기 위한 연습이에요." 하고 먼저 말해 주세요.</li>
       <li>함께 숨을 깊게 들이마시고 길게 내쉰 뒤, 눈을 감거나 화면을 보게 해 주세요.</li>
@@ -1819,9 +1826,7 @@ function feelGuideCard(){
     <div class="box heart"><b>읽은 뒤에</b><ul class="clean">
       <li>"방금 들은 말은 모두 진짜가 아니에요. 여러분은 그런 사람이 아니에요." 하고 꼭 다시 말해 주세요.</li>
       <li>함께 숨을 고르고 어깨를 털어 낸 뒤 다음 단계(검사지)로 넘어가요. 앱의 다음 화면에도 마음을 가라앉히는 안내가 나와요.</li>
-      <li>많이 속상해하는 아이가 있으면 따로 마음을 살펴 주세요.</li></ul></div>
-    </details>
-  </div>`;
+      <li>많이 속상해하는 아이가 있으면 따로 마음을 살펴 주세요.</li></ul></div>`,"noprint");
 }
 const myTShow = () => ONLINE ? !!S.tshow : !!store.get("ennea_tshow",false);
 function cvTeacherBox(){
@@ -1834,9 +1839,8 @@ function cvTeacherBox(){
 const myTType = () => ONLINE ? (S.ttype||0) : (+store.get("ennea_ttype",0)||0);
 function teacherTypeCard(){
   const t=myTType();
-  return `<div class="card noprint">
-    <h2 style="margin-top:0">선생님의 유형과 아이들</h2>
-    ${t?`<p>선생님의 유형: <b>${t}번 · ${TYPES_A[t].nick}</b></p>
+  return foldCard("ttype",`선생님의 유형과 아이들${t?` <span class="sub">${t}번 · ${TYPES_A[t].nick}</span>`:""}`,`
+    ${t?`<p style="margin-top:0">선생님의 유형: <b>${t}번 · ${TYPES_A[t].nick}</b></p>
       <div class="row"><button class="btn" data-act="guide">유형별 아이 대하는 방법 보기</button><button class="btn ghost small" data-act="ttypeedit">유형 바꾸기</button></div>
       <div class="row" style="margin-top:14px"><span>아이들에게 내 유형 공개: <b>${myTShow()?"공개함":"공개 안 함"}</b></span>
         <button class="btn ghost small" data-act="tshowtoggle">${myTShow()?"공개하지 않기":"공개하기"}</button></div>
@@ -1846,8 +1850,7 @@ function teacherTypeCard(){
       <div class="row">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${t===n?"sel":""}" style="${t===n?"background:var(--main)":""}" data-act="tsettype" data-v="${n}">${n}번 ${TYPES_A[n].nick}</button>`).join("")}</div>
       <p style="margin:16px 0 8px"><b>아직 모른다면</b></p>
       <button class="btn ghost" data-act="ttest">어른용 검사로 알아보기</button>
-      <p class="sub" style="margin-bottom:0">검사가 끝나면 결과 화면에서 '선생님 유형으로 저장'을 누르면 여기에 기록돼요.</p>`:""}
-  </div>`;
+      <p class="sub" style="margin-bottom:0">검사가 끝나면 결과 화면에서 '선생님 유형으로 저장'을 누르면 여기에 기록돼요.</p>`:""}`,"noprint");
 }
 V.guide = () => {
   const T=myTType();
@@ -2571,10 +2574,12 @@ function teacherOnline(){
     <p class="sub noprint" style="margin:0">큰 칸을 누르면 그 화면이 열려요. 아래 스위치를 누르면 학생 화면에서 바로 켜지고 꺼져요.</p>
     ${teacherNav("res",true)}
     <p class="sub noprint" style="margin:-6px 0 0">마음거리 결과는 켜 두어도 선생님만 볼 수 있어요. 중심별 이야기는 꺼 두어도 선생님은 모둠 명단과 활동지를 볼 수 있어요.</p>
-    <h2 id="tres">학생 검사 결과</h2>
-    ${tSummary(list,false)}
-    <h2 class="noprint">학생들에게 이렇게 알려 주세요</h2>
-    <div class="calm noprint">
+  </div>
+  ${feelGuideCard()}
+  ${teacherTypeCard()}
+  ${foldCard("res",`학생 검사 결과 <span class="sub">${list.length}명</span>`,tSummary(list,false),"","tres")}
+  ${foldCard("info",`학생들에게 이렇게 알려 주세요 <span class="sub">반 코드 ${cur.code} · QR코드</span>`,`
+    <div class="calm noprint" style="margin:0">
       첫 화면에서 <b>'반에서 검사하기'</b>를 누르고 반 코드 <b style="font-size:1.3rem;letter-spacing:.15em">${cur.code}</b> 를 적어요.
       <br>이름은 <b>번호와 이름 두 글자</b>(예: 1번 강비채 → 1강비), 비밀번호는 <b>숫자 4자리</b>를 스스로 정해요. 같은 이름과 비밀번호로 다시 들어오면 자기 결과를 볼 수 있어요.
       <br><span class="sub">비밀번호를 잊은 학생은 아래 표에서 '비밀번호 초기화'를 눌러 주세요. 그다음에 학생이 넣는 비밀번호로 새로 정해져요.</span>
@@ -2587,16 +2592,11 @@ function teacherOnline(){
             <button class="btn ghost small" data-act="qrpng">QR 그림 저장</button>
             <button class="btn ghost small" data-act="linkcopy">주소 복사</button>
           </div></div>
-      </div>`:""}</div>
-  </div>
+      </div>`:""}</div>`,"noprint")}
   ${tTable(list, cur.name, `<button class="btn ghost small" data-act="backup">백업 파일 저장</button>`)}
-  ${feelGuideCard()}
-  ${teacherTypeCard()}
-  <div class="card noprint">
-    <h2 style="margin-top:0">반 삭제</h2>
-    <p class="sub">반을 삭제하면 이 반 학생들의 결과도 서버에서 모두 지워져요. 학년이 끝나면 삭제해 주세요.</p>
-    <button class="btn danger small" data-act="tdelclass">'${esc(cur.name)}' 반과 결과 모두 삭제</button>
-  </div>`:""}`;
+  ${foldCard("del","반 삭제",`
+    <p class="sub" style="margin-top:0">반을 삭제하면 이 반 학생들의 결과도 서버에서 모두 지워져요. 학년이 끝나면 삭제해 주세요.</p>
+    <button class="btn danger small" data-act="tdelclass">'${esc(cur.name)}' 반과 결과 모두 삭제</button>`,"noprint")}`:""}`;
 }
 
 function teacherLocal(){
@@ -3019,7 +3019,9 @@ Object.assign(A,{
 Object.assign(A,{
   cvtab(v){ S.cvTab=["guess","mind","talk"].includes(v)?v:"friends"; S.gedit=false; S.tedit=false; render(); window.scrollTo(0,0); if(S.cvTab==="guess") return loadGuess(); if(S.cvTab==="mind") return loadMind(); if(S.cvTab==="talk") return loadTalk(); },
   ttalk(v){ A.classview(v); return A.cvtab("talk"); },
-  tres(){ if(S.view!=="teacher") go("teacher"); const el=document.getElementById("tres"); if(el) el.scrollIntoView({block:"start"}); },
+  tfold(k){ const o=store.get("ennea_topen",{}); o[k]=!o[k]; store.set("ennea_topen",o); render(); },
+  tres(){ const o=store.get("ennea_topen",{}); if(!o.res){ o.res=true; store.set("ennea_topen",o); }
+    if(S.view!=="teacher") go("teacher"); else render(); const el=document.getElementById("tres"); if(el) el.scrollIntoView({block:"start"}); },
   tttab(){ const c=S.tclasses.find(x=>x.code===S.tcls); if(c) return tcall("setTalk",{code:c.code,tab:!c.ttab},j=>{ if(j.classes) S.tclasses=j.classes; }); },
   tkset(){ if(S.tv) return tcall("setTalk",{code:S.vcls,tab:!S.tv.tab},j=>{ S.tv=j; if(j.classes) S.tclasses=j.classes; }); },
   tkedit(){ S.tedit=true; render(); const el=document.getElementById("tksame"); if(el) el.focus(); },
