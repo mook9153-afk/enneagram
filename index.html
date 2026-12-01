@@ -286,6 +286,7 @@ body.tw .tw2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:s
 .snav button{padding:13px 8px 11px;border-radius:14px;border:1.5px solid #9fbcae;background:#eef3ee;font:inherit;color:var(--main-d);cursor:pointer;text-align:center;line-height:1.35}
 .snav button:hover{background:#dfeae2}
 .snav button b{display:block;font-size:1.02rem}
+.snav button small{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:999px;background:rgba(43,39,36,.1);margin-bottom:4px}
 .snav button span{display:block;font-size:.82rem;color:var(--sub)}
 .snav button em{display:block;font-style:normal;font-size:.78rem;font-weight:800;margin-top:4px}
 .snav button.plain{background:#fffdf9;border-color:#cfc6b8;color:var(--ink)}
@@ -1232,14 +1233,16 @@ function studentNav(cur){
   if(S.view==="classview" && (cvIsTeacher() || S.vcls!==(me.cls||""))) return "";
   const f = ONLINE&&isCode(me.cls||"") ? tabsOf(me.cls) : {};
   const dn=doneOf(me.id), st=b=>b?"done":"todo";
-  const items=[["result","내 유형","내 검사 결과 보기","done"],["friends","친구들 유형","우리 반 친구들 보기","plain"]];
+  const nMore=((me.cmp||[]).length?1:0)+(me.inst?1:0);
+  // 내 유형(1단계)과 내 유형 더 알아보기(2단계)를 나란히 둔다
+  const items=[["result","내 유형 확인하기","검사 결과로 찾은 나의 기본 유형","done","1단계 · 기본"],
+    ["more","내 유형 더 알아보기","헷갈리는 유형 견주기 · 같은 유형 속 내 모습",st(nMore===2),"2단계 · 깊이"],
+    ["friends","친구들 유형","우리 반 친구들 보기","plain"]];
   if(f.g) items.push(["guess","선생님 유형 찾기","선생님은 어떤 유형일까?",st(dn.g)]);
   if(f.m) items.push(["mind","마음거리 검사","친구들과 마음의 거리",st(dn.m)]);
   if(f.t) items.push(["talk","중심별 이야기","몸·마음·머리 모둠",st(dn.t)]);
-  const nMore=((me.cmp||[]).length?1:0)+(me.inst?1:0);
-  items.push(["more","내 유형 더 알아보기","비교 질문 · 마음이 가는 곳",st(nMore===2)]);
   const tag={done:"✓ 했어요",todo:"아직 안 했어요",plain:"보기"};
-  return `<nav class="snav noprint">${items.map(([v,l,d,c])=>`<button class="${c}${cur===v?" on":""}" data-act="snav" data-v="${v}"><b>${l}</b><span>${d}</span><em>${v==="more"&&nMore===1?"2개 중 1개 했어요":tag[c]}</em></button>`).join("")}</nav>
+  return `<nav class="snav noprint">${items.map(([v,l,d,c,step])=>`<button class="${c}${cur===v?" on":""}" data-act="snav" data-v="${v}">${step?`<small>${step}</small>`:""}<b>${l}</b><span>${d}</span><em>${v==="more"&&nMore===1?"2개 중 1개 했어요":tag[c]}</em></button>`).join("")}</nav>
     <p class="snavkey noprint"><i style="background:#dcecdf;border-color:#4f8a70;margin-left:0"></i>이미 한 것<i style="background:#fdecd6;border-color:#d9963f"></i>아직 하지 않은 것<i style="background:#fffdf9;border-color:#cfc6b8"></i>보기만 하는 것</p>`;
 }
 const clsName = c => { const l=clsLabels()[c]; return l ? l.n : c ? c.replace(/^(\d+)-(\d+)$/,"$1학년 $2반") : "반 미지정"; };
@@ -1520,6 +1523,10 @@ V.more = () => {
   ${studentNav("more")}
   <div class="card">
     <div class="row between"><h1 style="margin:0">내 유형 더 알아보기</h1><button class="btn ghost small noprint" data-act="goto" data-v="result">◀ 내 결과로</button></div>
+    <div class="grid2" style="margin:12px 0 4px">
+      <div class="box" style="margin:0"><span class="tag">1단계 · 기본</span> <b>내 유형 확인하기</b><br><span class="sub">${ka("검사 결과로 아홉 유형 가운데 나와 가장 가까운 <b>기본 유형</b>을 찾아요. 유형 설명과 내 점수를 볼 수 있어요.","검사 결과로 아홉 유형 가운데 나와 가장 가까운 <b>기본 유형</b>을 찾습니다.")}</span></div>
+      <div class="box good" style="margin:0"><span class="tag" style="background:#dcecdf;color:#1f4a3a">2단계 · 깊이 · 지금 여기</span> <b>내 유형 더 알아보기</b><br><span class="sub">${ka("그 유형이 <b>정말 나인지</b> 헷갈리는 유형과 견주어 보고, <b>같은 유형 안에서 나는 어떤 모습인지</b> 알아봐요.","그 유형이 <b>정말 나인지</b> 헷갈리는 유형과 견주고, <b>같은 유형 안에서의 내 모습</b>을 살펴봅니다.")}</span></div>
+    </div>
     <p class="lead2">${ka(`기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 봐요. ${esc(r.name)} 친구가 지금 고른(또는 추천 1순위인) 유형은 <span class="pt">${fin}번 ${TYPES[fin].nick}</span>이에요.`,`기본 유형을 확인했다면, 이제 조금 더 깊이 나를 알아가 보세요. 지금 고른(또는 추천 1순위인) 유형은 <span class="pt">${fin}번 ${TYPES[fin].nick}</span>입니다.`)}</p>
     <p class="bigword">${SELF_WORD}</p>
     <p class="lead2">${ka(JOURNEY,JOURNEY_A).replace("나를 알아가는 여정을 즐겨 보세요.",`<span class="hl">나를 알아가는 여정을 즐겨 보세요.</span>`)}</p>
@@ -2033,10 +2040,10 @@ function teacherNav(cur, sw){
   // [칸, 누르면 할 일, 제목, 설명, 켜짐 여부(없으면 스위치 없음), 스위치 동작, 켜짐 글, 꺼짐 글]
   const items=[
     ["res","tres","학생 검사 결과",`${c.count||0}명 검사 · 유형별 정리와 표`,null,"","선생님만 보는 화면",""],
+    ["talk","ttalk","중심별 이야기 나누기","모둠 명단 · 활동지 · 낸 글",!!c.ttab,"tttab","학생이 답을 적어 낼 수 있어요","학생에게 닫혀 있어요"],
     ["friends","classview","친구들 유형","학생들에게 보여 줄 화면",!!c.share,"tshare","학생끼리 볼 수 있어요","학생은 자기 결과만 봐요"],
-    ["guess","tguess","선생님 유형 찾기","학생들의 짐작 모아 보기",!!c.gtab,"tgtab","학생에게 열려 있어요","학생에게 닫혀 있어요"],
-    ["mind","tmind","마음거리 검사","응답 현황과 결과 표",!!c.mtab,"tmtab","학생에게 열려 있어요","학생에게 닫혀 있어요"],
-    ["talk","ttalk","중심별 이야기 나누기","모둠 명단 · 활동지 · 낸 글",!!c.ttab,"tttab","학생에게 열려 있어요","학생에게 닫혀 있어요"]];
+    ["guess","tguess","선생님 유형 찾기","학생들의 짐작 모아 보기",!!c.gtab,"tgtab","학생이 짐작을 낼 수 있어요","학생에게 닫혀 있어요"],
+    ["mind","tmind","마음거리 검사","응답 현황 · 결과 (선생님만 봐요)",!!c.mtab,"tmtab","학생이 검사에 참여할 수 있어요","학생은 참여할 수 없어요"]];
   return `<nav class="snav tnav noprint">${items.map(([k,act,b,sub,on,tog,yes,no])=>{
     const card=`<button class="${on?"done":"plain"}${cur===k?" on":""}" data-act="${act}" data-v="${c.code}"><b>${b}</b><span>${sub}</span>${sw?"":`<em>${on===null||on?yes:no}</em>`}</button>`;
     if(!sw) return card;
@@ -2148,7 +2155,7 @@ const TALK = {
   q:["걱정되거나 불안할 때 내 머릿속에서는 어떤 생각이 돌아가나요?","새로운 일을 시작하기 전에 나는 무엇부터 하나요? (혼자 충분히 알아본다 / 물어보고 미리 준비한다 / 재미있을 것부터 떠올린다)","나는 무엇이 있으면 마음이 놓이나요?"],
   t:{5:"나는 언제 혼자 있고 싶나요? 무엇을 충분히 알아야 마음이 놓이나요?",6:"나는 어떤 걱정을 자주 하나요? 누구(무엇)를 믿을 수 있으면 마음이 놓이나요?",7:"지루하거나 속상할 때 나는 어떻게 하나요? 하고 싶은 것이 많을 때 어떻게 고르나요?"}}
 };
-const TALK_WRAP = ["우리 모둠 친구들의 공통점은 무엇인가요? (가장 많이 '맞아, 나도!' 했던 것)","같은 모둠인데도 유형마다 달랐던 점은 무엇인가요?","다른 중심 모둠의 이야기를 듣고 '우리와 다르구나' 하고 느낀 점은 무엇인가요?"];
+const TALK_WRAP = ["우리 모둠 친구들의 공통점은 무엇인가요? (가장 많이 '맞아, 나도!' 했던 것)","같은 모둠인데도 유형마다 달랐던 점은 무엇인가요?","친구들과 이야기해 보니, 내 유형은 무엇이라고 생각하나요? 그렇게 생각한 까닭도 적어 보세요."];
 const centerOf = t => TYPES_K[t] ? TYPES_K[t].center : "";
 const talkSheet = (k, only) => { const C=CENTER[k], T=TALK[k], wl=n=>`<div class="wl"></div>`.repeat(n);
   return `<div class="box talksheet" style="border-left:6px solid ${T.color}">
@@ -2163,7 +2170,7 @@ function loadTalk(){
   const me=cvMe();
   const p = cvIsTeacher() ? api("talkList",{token:S.tok,code:S.vcls})
           : me ? api("talkView",{code:S.vcls,name:me.name,pin:me.pin||""}) : Promise.resolve({noMe:true});
-  return p.then(j=>{ S.tv=j; if(me && !j.noMe){ setDone(me.id,"t",!!j.mine); if(j.mine && !S.tedit){ S.tsame=j.mine.same||""; S.tdiff=j.mine.diff||""; S.tother=j.mine.other||""; } } },e=>{ S.tvErr=e.message; })
+  return p.then(j=>{ S.tv=j; if(me && !j.noMe){ setDone(me.id,"t",!!j.mine); if(j.mine && !S.tedit){ S.tsame=j.mine.same||""; S.tdiff=j.mine.diff||""; S.tother=j.mine.other||""; S.tmy=+j.mine.mytype||0; S.twhy=j.mine.why||""; } } },e=>{ S.tvErr=e.message; })
           .then(()=>{ if(S.view==="classview") render(); });
 }
 function talkCommon(print){ const wl=n=>print?`<div class="wl"></div>`.repeat(n):"";
@@ -2198,23 +2205,31 @@ function studentTalk(tv, me){
     ${talkHow(false)}
     ${talkCommon(false)}${talkSheet(k,t)}`;
   const F=[["tksame","same",S.tsame,"예: 화가 나면 다들 몸이 먼저 뜨거워진다고 했어요."],["tkdiff","diff",S.tdiff,"예: 8번 친구는 바로 말하는데, 9번 친구는 그냥 넘어간대요."],["tkother","other",S.tother,"예: 머리 모둠은 걱정될 때 미리 알아본다는데, 우리는 일단 해 본대요."]];
-  const editing = tv.tab && (!tv.mine || S.tedit);
+  const editing = tv.tab && (!tv.mine || S.tedit), top1=calc(me).top, my=+S.tmy||0;
   if(!tv.tab && !tv.mine) return s+talkWrap(false)+`<div class="note">선생님이 아직 답을 적어 내는 칸을 열지 않았어요.</div>`;
   if(editing) s+=`<div class="box good"><b style="font-size:1.08rem">이야기를 마치며</b>
-      <p class="sub" style="margin:4px 0 0">이야기를 다 나눈 뒤, 아래 질문에 내 답을 적어서 선생님께 보내요. 짧게 적어도 괜찮아요.</p>
-      <ol class="talkq">${TALK_WRAP.map((q,i)=>`<li><label for="${F[i][0]}">${q}</label>
-        <textarea id="${F[i][0]}" rows="2" maxlength="200" placeholder="${F[i][3]}" style="margin-top:6px">${esc(F[i][2]||"")}</textarea></li>`).join("")}</ol>
+      <p class="sub" style="margin:4px 0 0">이야기를 다 나눈 뒤, 아래 세 질문에 내 답을 적어서 선생님께 보내요. 짧게 적어도 괜찮아요.</p>
+      <ol class="talkq">${TALK_WRAP.slice(0,2).map((q,i)=>`<li><label for="${F[i][0]}">${q}</label>
+        <textarea id="${F[i][0]}" rows="2" maxlength="200" placeholder="${F[i][3]}" style="margin-top:6px">${esc(F[i][2]||"")}</textarea></li>`).join("")}
+        <li><b>친구들과 이야기해 보니, 내 유형은 무엇이라고 생각하나요?</b>
+          <div class="sub" style="margin:4px 0 8px">검사에서 추천한 1순위는 <b>${top1}번 ${TYPES_K[top1].nick}</b>이었어요.${me.chosen&&me.chosen!==top1?` 지금까지 내가 고른 유형은 <b>${me.chosen}번 ${TYPES_K[me.chosen].nick}</b>이에요.`:""} 이야기를 나눈 뒤의 생각으로 하나를 골라요. 검사 결과와 같아도 되고 달라도 돼요.</div>
+          <div>${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${my===n?"sel":""}" style="margin:0 6px 6px 0;${my===n?`background:${TYPES_K[n].color}`:""}" data-act="tktype" data-v="${n}">${n}번 ${TYPES_K[n].nick}${n===top1?" · 검사 1순위":""}</button>`).join("")}</div>
+          <label for="tkwhy" style="display:block;margin-top:8px"><b>그렇게 생각한 까닭</b></label>
+          <textarea id="tkwhy" rows="2" maxlength="200" placeholder="예: 친구들 이야기를 들어 보니 나는 화가 나도 그냥 넘어가는 편이라 9번 같아요." style="margin-top:6px">${esc(S.twhy||"")}</textarea>
+          <div class="sub" style="margin-top:4px">여기서 고른 유형은 보내는 순간 <b>내 결과의 '내가 고른 유형'</b>으로도 바뀌어요. 나중에 내 결과 화면에서 다시 고를 수 있어요.</div></li></ol>
       <p class="sub">내가 쓴 글은 선생님에게 <b>내 이름과 함께</b> 보여요. 선생님이 반 전체와 함께 볼 수도 있어요.</p>
       <div class="row"><button class="btn" data-act="tksend">답 보내기</button>${tv.mine?`<button class="btn ghost" data-act="tkcancel">그만두기</button>`:""}</div></div>`;
   else s+=`<div class="box good"><b style="font-size:1.08rem">이야기를 마치며 · 내가 적어 낸 답</b>
-      <ol class="talkq">${TALK_WRAP.map((q,i)=>`<li>${q}<div style="margin-top:4px;padding:8px 12px;background:#fffdf9;border-radius:10px;border:1px solid var(--line)">${esc(tv.mine[F[i][1]]||"")||`<span class="sub">적지 않았어요</span>`}</div></li>`).join("")}</ol>
+      <ol class="talkq">${TALK_WRAP.slice(0,2).map((q,i)=>`<li>${q}<div style="margin-top:4px;padding:8px 12px;background:#fffdf9;border-radius:10px;border:1px solid var(--line)">${esc(tv.mine[F[i][1]]||"")||`<span class="sub">적지 않았어요</span>`}</div></li>`).join("")}
+        <li>친구들과 이야기해 보니, 내 유형은 무엇이라고 생각하나요?<div style="margin-top:4px;padding:8px 12px;background:#fffdf9;border-radius:10px;border:1px solid var(--line)">${tv.mine.mytype?`<b>${tv.mine.mytype}번 ${TYPES_K[tv.mine.mytype].nick}</b> <span class="sub">${tv.mine.mytype===top1?"검사 1순위와 같아요":`검사 1순위는 ${top1}번이었어요`}</span>${tv.mine.why?`<br>${esc(tv.mine.why)}`:""}`:`<span class="sub">고르지 않았어요</span>`}</div></li></ol>
       ${tv.tab?`<button class="btn ghost small" data-act="tkedit">고치기</button>`:""}</div>`;
   return s;
 }
 function teacherTalk(tv){
   const groups={gut:[],heart:[],head:[]};
   S.tlist.map(r=>({name:r.name,t:r.chosen||calc(r).top})).sort((a,b)=>byNo(a.name,b.name)).forEach(x=>{ const k=centerOf(x.t); if(groups[k]) groups[k].push(x); });
-  const got={gut:[],heart:[],head:[],none:[]};
+  const got={gut:[],heart:[],head:[],none:[]}, top1Of={}; S.tlist.forEach(r=>{ top1Of[r.name]=calc(r).top; });
+  const picked=tv.list.filter(x=>x.mytype), moved=picked.filter(x=>top1Of[x.name]&&top1Of[x.name]!==x.mytype);
   tv.list.slice().sort((a,b)=>byNo(a.name,b.name)).forEach(x=>{ (got[centerOf(x.type)]||got.none).push(x); });
   const keys=["gut","heart","head"];
   // 같은 중심 학생을 4~6명씩 작은 모둠으로 나눈다
@@ -2236,7 +2251,7 @@ function teacherTalk(tv){
   return `<h2>중심별 이야기 나누기</h2>
     <p class="sub noprint">몸·마음·머리 중심끼리 모여 핵심 질문으로 이야기하며 유형별 공통점과 차이점을 찾는 활동이에요. [활동지로 인쇄하기]를 누르면 모둠 명단과 질문, 적는 칸이 종이로 나와요.</p>
     <div class="row between noprint" style="padding:12px 0;border-bottom:1px solid var(--line)">
-      <div style="flex:1;min-width:200px"><b>학생 화면의 이 활동: ${tv.tab?"켜짐":"꺼짐"}</b><br><span class="sub">켜면 학생 메뉴에 '중심별 이야기 나누기'가 보이고, 자기 모둠의 질문을 보고 '이야기를 마치며'의 세 질문에 답을 적어 낼 수 있어요.</span></div>
+      <div style="flex:1;min-width:200px"><b>학생 화면의 이 활동: ${tv.tab?"켜짐":"꺼짐"}</b><br><span class="sub">켜면 학생 메뉴에 '중심별 이야기 나누기'가 보이고, 자기 모둠의 질문을 보고 '이야기를 마치며'의 세 질문(공통점, 유형마다 달랐던 점, 이야기 후 내가 생각한 내 유형과 까닭)에 답을 적어 낼 수 있어요.</span></div>
       <button class="btn ${tv.tab?"ghost":""} small" data-act="tkset">${tv.tab?"끄기":"켜기"}</button></div>
     <div class="row noprint" style="margin:12px 0"><button class="btn" data-act="print">활동지로 인쇄하기</button><button class="btn ghost small" data-act="cvtab" data-v="talk">새로 고침</button></div>
     <h3>모둠 나누기 <span class="sub" style="font-weight:400">검사를 마친 ${S.tlist.length}명</span></h3>
@@ -2261,8 +2276,11 @@ function teacherTalk(tv){
     <div class="pb"></div>${talkWrap(true)}
     <div class="noprint">
     <h2>아이들이 적어 낸 것 <span class="sub" style="font-weight:400">${tv.list.length}명</span></h2>
+    ${picked.length?`<div class="box"><b>이야기 후 내 유형을 고른 학생 ${picked.length}명</b> <span class="sub">검사 1순위와 같음 ${picked.length-moved.length}명 · 다름 ${moved.length}명</span>
+      ${moved.length?`<div style="margin-top:6px;line-height:1.9">${moved.sort((a,b)=>byNo(a.name,b.name)).map(x=>`<b>${esc(x.name)}</b> ${top1Of[x.name]}번 → ${x.mytype}번`).join(" &nbsp;|&nbsp; ")}</div>
+      <p class="sub" style="margin:6px 0 0">이야기를 나누며 생각이 바뀐 학생이에요. 아래에서 까닭을 읽어 보세요. 학생이 고른 유형은 그 학생의 검사 결과('내가 고른 유형')에도 반영돼요.</p>`:""}</div>`:""}
     ${tv.list.length?keys.concat(got.none.length?["none"]:[]).map(k=>`<div class="box" style="border-left:6px solid ${k==="none"?"#b9afa2":TALK[k].color}"><b>${k==="none"?"유형을 알 수 없음":CENTER[k].name+" 모둠"}</b> <span class="sub">${got[k].length}명</span>
-      ${got[k].length?`<ul class="clean">${got[k].map(x=>`<li><b>${esc(x.name)}</b>${x.type?` <span class="sub">${x.type}번</span>`:""}<br><span class="sub">① 우리 모둠의 공통점</span> ${esc(x.same)||"-"}<br><span class="sub">② 유형마다 달랐던 점</span> ${esc(x.diff)||"-"}<br><span class="sub">③ 다른 중심 모둠을 듣고</span> ${esc(x.other||"")||"-"}</li>`).join("")}</ul>`:`<p class="sub" style="margin:4px 0 0">아직 없어요</p>`}</div>`).join("")
+      ${got[k].length?`<ul class="clean">${got[k].map(x=>`<li><b>${esc(x.name)}</b>${x.type?` <span class="sub">${x.type}번</span>`:""}<br><span class="sub">① 우리 모둠의 공통점</span> ${esc(x.same)||"-"}<br><span class="sub">② 유형마다 달랐던 점</span> ${esc(x.diff)||"-"}${x.other?`<br><span class="sub">다른 중심 모둠을 듣고</span> ${esc(x.other)}`:""}<br><span class="sub">③ 이야기 후 내가 생각한 유형</span> ${x.mytype?`<b>${x.mytype}번 ${TYPES_K[x.mytype].nick}</b>${top1Of[x.name]?(top1Of[x.name]===x.mytype?` <span class="tag" style="background:#dcecdf;color:#1f4a3a">검사 1순위와 같음</span>`:` <span class="tag" style="background:#fdecd6;color:#7a4a12">검사 1순위 ${top1Of[x.name]}번 → ${x.mytype}번</span>`):""}${x.why?` — ${esc(x.why)}`:""}`:"-"}</li>`).join("")}</ul>`:`<p class="sub" style="margin:4px 0 0">아직 없어요</p>`}</div>`).join("")
       :`<p class="sub">아직 낸 학생이 없어요.</p>`}
     </div>`;
 }
@@ -2801,17 +2819,17 @@ function teacherMind(mv){
   let s=`<h2>마음거리 검사</h2>
     <p class="sub">학생들이 반 친구 한 명 한 명과의 마음의 거리를 고르는 검사예요. <b>결과는 이 화면에서 선생님만 볼 수 있고, 학생에게는 보이지 않아요.</b> 에니어그램 검사를 마친 학생만 명단에 나오고 참여할 수 있어요.</p>
     <div class="mbar noprint">
-      <button class="tsw${mv.tab?" yes":""}" data-act="mset" title="누르면 ${mv.tab?"닫혀요":"열려요"}"><i></i>학생 화면 ${mv.tab?"열림":"닫힘"}</button>
+      <button class="tsw${mv.tab?" yes":""}" data-act="mset" title="누르면 ${mv.tab?"닫혀요":"열려요"}"><i></i>학생 검사 참여 ${mv.tab?"열림":"닫힘"}</button>
       <button class="tsw${mv.teacher?" yes":""}" data-act="mteach" title="학생들이 '${esc(mv.teacherName||"선생님")}'과의 마음거리도 고르게 할지 정해요"><i></i>선생님 ${mv.teacher?"명단에 넣음":"명단에 없음"}</button>
       <span style="margin-left:auto">지금 받는 회차 <b>${mv.round}회차</b></span>
       <button class="btn ghost small" data-act="mnew">새 회차 시작</button>
     </div>
-    <p class="sub noprint" style="margin:6px 2px 0">스위치를 누르면 바로 바뀌어요. 새 회차를 시작하면 이전 회차는 보관되고 학생들은 처음부터 다시 골라요. 선생님과의 거리는 반 점수에 넣지 않고 따로 보여 드려요.</p>
+    <p class="sub noprint" style="margin:6px 2px 0">'학생 검사 참여'를 열면 학생들이 마음거리를 골라 낼 수 있어요. 열어 두어도 <b>응답 현황과 결과 표는 학생에게 보이지 않아요.</b> 스위치를 누르면 바로 바뀌어요. 새 회차를 시작하면 이전 회차는 보관되고 학생들은 처음부터 다시 골라요. 선생님과의 거리는 반 점수에 넣지 않고 따로 보여 드려요.</p>
     ${mFold("m_guide","마음거리 검사 활용 방법",mindGuide(),false)}
     <div class="row noprint" style="margin-top:14px"><span class="sub">볼 회차</span>${Array.from({length:mv.round},(_,i)=>i+1).map(r=>`<button class="chip ${r===round?"sel":""}" style="${r===round?"background:var(--main)":""}" data-act="mround" data-v="${r}">${r}회차</button>`).join("")}</div>
     <div class="steps noprint" id="msubs" style="margin:14px 0 6px">${tab("all","전체 보기")}${tab("uni","유니버스 보기")}${tab("matrix","전체 표")}${tab("types","유형과 거리")}${tab("trend","누적 비교")}${tab("insight","종합 해석")}</div>`;
   if(sub==="trend") return s+mindTrend(mv)+`<p></p><div class="row noprint"><button class="btn ghost small" data-act="cvtab" data-v="mind">새로 고침</button><button class="btn ghost small" data-act="print">인쇄하기</button></div>`;
-  s+=`<h2>${round}회차 응답 현황</h2>
+  s+=`<h2>${round}회차 응답 현황 <span class="tag" style="background:#dfe8f3;font-weight:700">선생님만 보는 화면</span></h2>
     <p>명단 ${st.kids.length}명 가운데 <b>${st.count}명</b>이 냈어요.${st.todo.length?`<br><span class="sub">아직 내지 않은 학생: ${st.todo.map(esc).join(", ")}</span>`:""}</p>`;
   if(!st.count) return s+`<p class="sub">이 회차에는 아직 낸 학생이 없어요.</p><div class="row noprint"><button class="btn ghost small" data-act="cvtab" data-v="mind">새로 고침</button></div>`;
   if(sub==="uni") s+= S.muSel&&st.rows.some(x=>x.name===S.muSel) ? mindPerson(mv,st,S.muSel) : `<h2>유니버스 보기</h2>`+mindUniverse(st);
@@ -3079,7 +3097,7 @@ function teacherOnline(){
     <h2 style="margin-top:0">${esc(cur.name)} · ${list.length}명</h2>
     <p class="sub noprint" style="margin:0">큰 칸을 누르면 그 화면이 열려요. 아래 스위치를 누르면 학생 화면에서 바로 켜지고 꺼져요.</p>
     ${teacherNav("res",true)}
-    <p class="sub noprint" style="margin:-6px 0 0">마음거리 결과는 켜 두어도 선생님만 볼 수 있어요. 중심별 이야기는 꺼 두어도 선생님은 모둠 명단과 활동지를 볼 수 있어요.</p>
+    <p class="sub noprint" style="margin:-6px 0 0">스위치는 학생이 그 활동에 <b>참여</b>할 수 있는지를 정해요. <b>마음거리 검사의 응답 현황과 결과는 스위치와 상관없이 선생님만 볼 수 있고</b>, 학생은 자기가 고른 것만 봐요. 중심별 이야기는 꺼 두어도 선생님은 모둠 명단과 활동지를 볼 수 있어요.</p>
   </div>`:""}
   </div>
   ${cur?"":`<div class="tpair">${feelGuideCard()}${teacherTypeCard()}</div>`}
@@ -3536,12 +3554,16 @@ Object.assign(A,{
   tkset(){ if(S.tv) return tcall("setTalk",{code:S.vcls,tab:!S.tv.tab},j=>{ S.tv=j; if(j.classes) S.tclasses=j.classes; }); },
   tkedit(){ S.tedit=true; render(); const el=document.getElementById("tksame"); if(el) el.focus(); },
   tkcancel(){ S.tedit=false; render(); },
+  tktype(v){ S.tmy = (+S.tmy===+v) ? 0 : +v; const y=window.scrollY; render(); window.scrollTo(0,y); },
   async tksend(){
     const me=cvMe(); if(!me) return;
-    const same=(S.tsame||"").trim(), diff=(S.tdiff||"").trim(), other=(S.tother||"").trim();
-    if(same.length<2 && diff.length<2 && other.length<2){ toast("질문 가운데 하나 이상에 답을 적어 주세요"); return; }
+    const same=(S.tsame||"").trim(), diff=(S.tdiff||"").trim(), other=(S.tother||"").trim(), mytype=+S.tmy||0, why=(S.twhy||"").trim();
+    if(same.length<2 && diff.length<2 && other.length<2 && !mytype){ toast("질문 가운데 하나 이상에 답을 적어 주세요"); return; }
+    if(mytype && why.length<2){ toast("그렇게 생각한 까닭도 한 줄 적어 주세요"); const el=document.getElementById("tkwhy"); if(el) el.focus(); return; }
     toast("보내는 중이에요…");
-    try{ await api("talkSubmit",{code:S.vcls,name:me.name,pin:me.pin||"",same,diff,other}); }catch(e){ toast(e.message); return; }
+    try{ await api("talkSubmit",{code:S.vcls,name:me.name,pin:me.pin||"",same,diff,other,mytype,why}); }catch(e){ toast(e.message); return; }
+    // 이야기 뒤에 고른 유형을 내 결과의 '내가 고른 유형'으로도 남긴다
+    if(mytype && me.chosen!==mytype){ me.chosen=mytype; saveRecord(me); pushSoon(me); if(S.rec && S.rec.id===me.id) S.rec.chosen=mytype; }
     S.tedit=false; await loadTalk(); toast("선생님께 보냈어요");
   },
   tmind(v){ A.classview(v); return A.cvtab("mind"); },
@@ -3649,6 +3671,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="tksame") S.tsame=e.target.value;
   if(e.target.id==="tkdiff") S.tdiff=e.target.value;
   if(e.target.id==="tkother") S.tother=e.target.value;
+  if(e.target.id==="tkwhy") S.twhy=e.target.value;
   if(e.target.dataset && e.target.dataset.mwhy){ const n=e.target.dataset.mwhy; S.md[n]={...(S.md[n]||{d:2,w:0}),why:e.target.value}; }
   if((e.target.id==="nm"||e.target.id==="cc"||e.target.id==="pn") && S.found){ S.found=null; S.retake=false; }
   if(e.target.id==="pledge" && S.rec && !S.from){ S.rec.pledge=e.target.value; saveRecord(S.rec); pushSoon(S.rec); }
