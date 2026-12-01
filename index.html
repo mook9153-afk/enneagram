@@ -1599,6 +1599,7 @@ V.cmp = () => {
 
 V.result = () => {
   const r=S.rec, c=calc(r), fin=r.chosen||c.top, show=S.show||fin, T=TYPES[show];
+  const detOpen = !!S.detOpen;   // 유형 설명은 추천 순위에서 눌러야 펼쳐진다
   const f=FEEL.find(x=>x.k===r.feel.k), re=REACT[r.feel.r||0];
   const agree = c.feelType===c.qRank[0] && c.deepTop[0]===c.qRank[0];
   const qTies = c.qRank.filter(t=>c.q[t]===c.q[c.qRank[0]]);
@@ -1611,12 +1612,13 @@ V.result = () => {
     if(c.deepCount[t]) a.push(`마음 질문 ${c.deepCount[t]}번 선택`);
     return a.join(" · "); };
   const medal = ["#d9b25a","#cfc9bf","#d3a783"];
-  const rankRow = (t,i) => { const n=rankNo(i); return `<button class="opt ${t===show?"sel":""}" data-act="show" data-v="${t}" style="align-items:flex-start">
+  const rankRow = (t,i) => { const n=rankNo(i); return `<button class="opt ${detOpen&&t===show?"sel":""}" data-act="show" data-v="${t}" style="align-items:flex-start" aria-expanded="${detOpen&&t===show}">
       <span class="n" style="${n<=3?`background:${medal[n-1]};color:#2b2724`:""}">${n}</span>
       <span style="flex:1"><b>${TYPES[t].e} ${t}번 ${TYPES[t].nick}</b>${r.chosen===t?` <span class="tag" style="background:#e6efe7;color:#2f6d57">✔ 내가 고른 유형</span>`:""}<br>
         <span class="sub" style="font-weight:400">${TYPES[t].one}</span>
         <span style="display:block;height:8px;background:#ebe5da;border-radius:99px;margin:7px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(c.total[t]/maxT*100)}%;background:${TYPES[t].color};border-radius:99px"></i></span>
-        <span class="sub" style="font-weight:400;font-size:.85rem">${why(t)}</span></span></button>`; };
+        <span class="sub" style="font-weight:400;font-size:.85rem">${why(t)}</span>
+        <span class="noprint" style="display:block;margin-top:5px;font-size:.86rem;font-weight:700;color:var(--main-d)">${detOpen&&t===show?"▼ 설명 접기":"▶ 눌러서 설명 펼치기"}</span></span></button>`; };
   return `
   ${readonly?"":(studentNav("result")||stepsBar(4))}
   <div class="hero" style="background:linear-gradient(135deg,${TYPES[fin].color},${TYPES[fin].color}cc)">
@@ -1654,7 +1656,8 @@ V.result = () => {
       ? "세 가지 방법이 모두 같은 유형을 가리켜요! 그래도 설명을 읽어 보고 정말 나와 같은지 스스로 확인해 보세요."
       : "세 가지 결과가 조금 달라요. 괜찮아요! 사람은 여러 모습을 함께 가지고 있어요. 그래서 세 가지를 합쳐 아래에 <b>추천 순위</b>를 만들었어요."}</div>
 
-    <h2>세 가지를 합친 추천 순위</h2>
+    <h2 id="rankhead">세 가지를 합친 추천 순위</h2>
+    <p class="noprint" style="margin:0 0 6px"><b>유형을 누르면 그 유형의 설명이 아래에 펼쳐져요.</b> 같은 유형을 한 번 더 누르면 접혀요.</p>
     <p class="sub">검사지 점수에 느낌 찾기와 마음 질문 결과를 더해서, 나와 가까울 것 같은 순서로 정리했어요.<br>순위가 높다고 꼭 내 유형인 것은 아니에요. 하나씩 눌러 설명을 읽어 보세요.</p>
     ${c.rank.slice(0,3).map(rankRow).join("")}
     <details style="margin-top:6px"${c.rank.indexOf(show)>2||c.rank.indexOf(r.chosen)>2?" open":""}><summary class="sub" style="cursor:pointer;padding:6px 0">4위부터 9위까지 보기</summary>
@@ -1663,7 +1666,7 @@ V.result = () => {
     ${readonly?"":`<div class="calm">읽어 보고 <b>가장 나와 비슷하다고 느껴지는 유형</b>에서 <b>'이 유형이 나와 가장 비슷해요'</b>를 눌러 주세요. 나중에 언제든지 다시 고를 수 있어요.</div>`}
   </div>
 
-  <div class="card" id="tdetail">
+  ${detOpen?`<div class="card" id="tdetail">
     <div class="row between">
       <h2 style="margin:0">${T.e} ${show}번 · ${T.nick}</h2>
       ${readonly?"":r.chosen===show?`<span class="tag" style="background:#e6efe7;color:#2f6d57;font-size:.9rem">✔ 내가 고른 유형</span>`:`<button class="btn small noprint" data-act="choose" data-v="${show}">이 유형이 나와 가장 비슷해요</button>`}
@@ -1675,7 +1678,8 @@ V.result = () => {
       <label for="pledge"><b>오늘부터 내가 노력해 볼 한 가지</b></label>
       <input id="pledge" type="text" maxlength="80" placeholder="예: 친구 이야기를 끝까지 들어 주기" value="${esc(r.pledge||"")}" ${readonly?"readonly":""}>
     </div>`:""}
-  </div>
+    <p class="center noprint" style="margin:14px 0 0"><button class="btn ghost small" data-act="showclose">▲ 설명 접기</button></p>
+  </div>`:""}
 
   <div class="card">
     <h2 style="margin-top:0">나의 점수 그래프</h2>
@@ -1829,7 +1833,7 @@ function tTable(list, title, buttons){
         <td>${x.r.deep.join(", ")}</td>
         <td class="sub">${[1,2,3,4,5,6,7,8,9].map(t=>x.c.q[t]).join(" · ")}</td>
         ${ONLINE&&S.tok?`<td style="min-width:180px">${obsLine(x.r.name)} ${obsBtn(x.r.name)}</td>`:""}
-        <td class="noprint">${ONLINE?`<button class="linkbtn" data-act="tpinreset" data-v="${esc(x.r.id)}">비밀번호 초기화</button>`:""}<button class="linkbtn" data-act="tdel" data-v="${esc(x.r.id)}">삭제</button></td></tr>`).join("")}
+        <td class="noprint">${ONLINE?`<button class="linkbtn" data-act="tpinreset" data-v="${esc(x.r.id)}">비밀번호 1234로 초기화</button>`:""}<button class="linkbtn" data-act="tdel" data-v="${esc(x.r.id)}">삭제</button></td></tr>`).join("")}
     </table></div>
     <p></p><div class="row noprint">
       <button class="btn ghost small" data-act="csv">엑셀(CSV)로 저장</button>
@@ -3104,11 +3108,15 @@ function teacherOnline(){
   ${cur?`<div class="tpair">${feelGuideCard()}${teacherTypeCard()}</div>
   ${foldCard("res",`학생 검사 결과 <span class="sub">${list.length}명</span>`,tSummary(list,false),"","tres")}
   ${tTable(list, cur.name, `<button class="btn ghost small" data-act="backup">백업 파일 저장</button>`)}
+  ${foldCard("pin",`학생 비밀번호 초기화 <span class="sub">잊어버렸을 때 1234로</span>`,`
+    <p class="sub" style="margin-top:0">비밀번호를 잊은 학생의 이름을 누르면 그 학생의 비밀번호가 <b>1234</b>로 바뀌어요. 학생에게 "같은 이름에 비밀번호 1234로 들어오세요"라고 알려 주세요. 검사 결과와 활동 기록은 그대로 남아요.</p>
+    ${list.length?`<div class="row">${list.slice().sort((a,b)=>byNo(a.r.name,b.r.name)).map(x=>`<button class="chip" data-act="tpinreset" data-v="${esc(x.r.id)}">${esc(x.r.name)}${S.tpinDone&&S.tpinDone[x.r.id]?` <span class="tag" style="background:#dcecdf;color:#1f4a3a">1234로 바꿈</span>`:""}</button>`).join("")}</div>`:`<p class="sub">아직 검사한 학생이 없어요.</p>`}
+    <p class="sub" style="margin-bottom:0">1234는 누구나 짐작할 수 있는 번호예요. 다른 친구가 대신 들어가지 않도록, 초기화한 학생이 바로 들어와 확인하게 해 주세요. 학생 기기에 예전 비밀번호가 남아 있으면 '비밀번호가 달라요'라고 나올 수 있어요. 그때는 로그아웃한 뒤 1234로 다시 들어오면 돼요.</p>`,"noprint")}
   <div class="tpair">${foldCard("info",`검사하는 방법 <span class="sub">반 코드 ${cur.code} · QR코드</span>`,`
     <div class="calm noprint" style="margin:0">
       첫 화면에서 <b>'반에서 검사하기'</b>를 누르고 반 코드 <b style="font-size:1.3rem;letter-spacing:.15em">${cur.code}</b> 를 적어요.
       <br>이름은 <b>번호와 이름 두 글자</b>(예: 1번 강비채 → 1강비), 비밀번호는 <b>숫자 4자리</b>를 스스로 정해요. 같은 이름과 비밀번호로 다시 들어오면 자기 결과를 볼 수 있어요.
-      <br><span class="sub">비밀번호를 잊은 학생은 아래 표에서 '비밀번호 초기화'를 눌러 주세요. 그다음에 학생이 넣는 비밀번호로 새로 정해져요.</span>
+      <br><span class="sub">비밀번호를 잊은 학생은 '학생 비밀번호 초기화' 칸에서 이름을 눌러 주세요. 비밀번호가 1234로 바뀌어요.</span>
       ${link?`<br>또는 아래 <b>QR코드</b>나 주소로 들어오면 반 코드가 자동으로 들어가요.
       <div class="row" style="margin-top:10px;align-items:flex-start">
         <div style="background:#fff;padding:8px;border-radius:12px;line-height:0">${qrSVG(link+cur.code,170)}</div>
@@ -3285,7 +3293,7 @@ const A = {
   viewprev(){
     const r=S.found; if(!r) return;
     if(isOnlineCls(r)){ r.synced=true; r.pin=S.pin||""; }
-    saveRecord(r); store.set("ennea_me",r.id); S.found=null; S.rec=r; S.show=0; S.from=null; go("result");
+    saveRecord(r); store.set("ennea_me",r.id); S.found=null; S.rec=r; S.show=0; S.detOpen=false; S.from=null; go("result");
   },
   retake(){ if(!S.found) return; S.retake=true; return A.start(); },
   pause(){ saveProgress(); go("home"); toast("저장했어요. 첫 화면의 '하던 검사 이어서 하기'로 계속할 수 있어요"); },
@@ -3304,13 +3312,17 @@ const A = {
   deep(v){ const i=S.di; S.deep[i]=+v; saveProgress(); render(); setTimeout(()=>{ if(S.view==="deep" && S.di===i && i<3) A.dnext(); },260); },
   dnext(){ if(!S.deep[S.di]) return; if(S.di<3){ S.di++; saveProgress(); render(); window.scrollTo(0,0); } else finish(); },
   dprev(){ if(S.di>0){ S.di--; render(); } else { S.qi=59; go("quiz"); } },
-  show(v){ S.show=+v; if(S.view!=="result") S.view="result"; render(); const d=document.getElementById("tdetail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
-  choose(v){ S.rec.chosen=+v; S.show=+v; saveRecord(S.rec); pushSoon(S.rec); render(); window.scrollTo(0,0); toast("나의 유형으로 골랐어요. 언제든 다시 고를 수 있어요"); },
+  show(v){ v=+v;
+    // 추천 순위에서 같은 유형을 한 번 더 누르면 설명을 접는다
+    if(S.view==="result" && S.detOpen && (S.show||0)===v){ const y=window.scrollY; S.detOpen=false; render(); window.scrollTo(0,y); return; }
+    S.show=v; S.detOpen=true; if(S.view!=="result") S.view="result"; render(); const d=document.getElementById("tdetail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
+  showclose(){ S.detOpen=false; render(); const el=document.getElementById("rankhead"); if(el) el.scrollIntoView({block:"start"}); },
+  choose(v){ S.rec.chosen=+v; S.show=+v; S.detOpen=true; saveRecord(S.rec); pushSoon(S.rec); render(); window.scrollTo(0,0); toast("나의 유형으로 골랐어요. 언제든 다시 고를 수 있어요"); },
   types(){ S.openType=0; go("types"); },
   opentype(v){ S.openType=+v; render(); const d=document.getElementById("detail"); if(d) d.scrollIntoView({behavior:"smooth"}); },
   friend(){ go("friend"); },
   pickfriend(v){ S.friend=+v; render(); },
-  openrec(v){ const r=records().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.from=null; go("result"); } },
+  openrec(v){ const r=records().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.detOpen=false; S.from=null; go("result"); } },
   restart(){ Object.assign(S,fresh()); go("home"); },
   snav(v){
     const me=meRec(); if(!me) return;
@@ -3337,7 +3349,7 @@ const A = {
     const x=S.inst, r=S.rec; if(!x||!r||x.p[x.i]===undefined) return;
     if(x.i<INST_Q.length-1){ x.i++; render(); window.scrollTo(0,0); return; }
     r.inst={d:new Date().toISOString().slice(0,10), p:INST_Q.map((_,i)=>x.p[i]||0)}; saveRecord(r); pushSoon(r);
-    S.inst=null; S.show=0; go("more");
+    S.inst=null; S.show=0; S.detOpen=false; go("more");
     const el=document.getElementById("instcard"); if(el) el.scrollIntoView();
     toast(ka("다 했어요. 결과를 살펴봐요","마쳤습니다. 결과를 살펴보세요"));
   },
@@ -3359,7 +3371,7 @@ const A = {
     if(x.i<CMP_Q.length+1){ x.i++; render(); window.scrollTo(0,0); return; }
     const run={d:new Date().toISOString().slice(0,10), c:x.c, p:CMP_Q.map((_,i)=>x.p[i]||0), s:x.s||0, g:x.g||0};
     r.cmp=(r.cmp||[]).concat([run]).slice(-3); saveRecord(r); pushSoon(r);
-    S.cmp=null; S.show=0; go("more");
+    S.cmp=null; S.show=0; S.detOpen=false; go("more");
     const el=document.getElementById("cmpcard"); if(el) el.scrollIntoView();
     toast(ka("비교 질문을 마쳤어요. 결과를 살펴봐요","비교 질문을 마쳤습니다. 결과를 살펴보세요"));
   },
@@ -3387,7 +3399,7 @@ const A = {
   },
   pw(){ if(document.getElementById("pw").value===TEACHER_PW){ S.teacher=true; store.set("ennea_tlocal",true); render(); applyPendType(); } else toast("비밀번호가 달라요"); },
   tout(){ S.teacher=false; S.tok=null; S.tclasses=[]; S.tlist=[]; store.del("ennea_tok"); store.del("ennea_tlocal"); S.from=null; S.rec=null; go("home"); },
-  trec(v){ const r=teacherList().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.from="teacher"; go("result"); } },
+  trec(v){ const r=teacherList().find(x=>x.id===v); if(r){ S.rec=r; S.show=0; S.detOpen=false; S.from="teacher"; go("result"); } },
   tdel(v){
     if(!confirm("이 학생의 결과를 삭제할까요?")) return;
     if(ONLINE) return tcall("deleteResult",{code:S.tcls,id:v},()=>{ S.tlist=S.tlist.filter(x=>x.id!==v); const c=S.tclasses.find(x=>x.code===S.tcls); if(c) c.count=S.tlist.length; });
@@ -3514,8 +3526,8 @@ Object.assign(A,{
   },
   tpinreset(v){
     const x=S.tlist.find(r=>r.id===v); if(!x) return;
-    if(!confirm(`${x.name} 학생의 비밀번호를 초기화할까요? 다음에 학생이 넣는 비밀번호로 새로 정해져요.`)) return;
-    return tcall("resetPin",{code:S.tcls,id:v},()=>{ setTimeout(()=>toast(`${x.name} 학생의 비밀번호를 초기화했어요`),50); });
+    if(!confirm(`${x.name} 학생의 비밀번호를 1234로 초기화할까요?\n학생은 같은 이름과 비밀번호 1234로 다시 들어오면 돼요.`)) return;
+    return tcall("resetPin",{code:S.tcls,id:v},()=>{ S.tpinDone=Object.assign({},S.tpinDone,{[v]:1}); setTimeout(()=>toast(`${x.name} 학생의 비밀번호를 1234로 초기화했어요`),50); });
   },
   ttypeedit(){ S.ttypeEdit=!S.ttypeEdit; render(); },
   tshowtoggle(){
@@ -3648,7 +3660,7 @@ function finish(){
   const rec={id:S.reuseId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:S.name,date:new Date().toISOString().slice(0,10),
     ans:S.ans.slice(),feel:{...S.feel},deep:S.deep.slice(),chosen:0,pledge:"",mode:S.mode||"private",cls:S.mode==="class"?S.cls:"",aud:S.mode==="private"?S.aud:"kid"};
   if(rec.mode==="class" && S.pin) rec.pin=S.pin;
-  saveRecord(rec); if(rec.mode==="class") store.set("ennea_me",rec.id); store.del("ennea_progress"); S.rec=rec; S.show=0; S.from=null; go("result"); pushResult(rec);
+  saveRecord(rec); if(rec.mode==="class") store.set("ennea_me",rec.id); store.del("ennea_progress"); S.rec=rec; S.show=0; S.detOpen=false; S.from=null; go("result"); pushResult(rec);
 }
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
@@ -3792,7 +3804,7 @@ function wrap(g,text,x,y,maxW,lh){
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   if(!r) return;
   r.mode="private"; r.cls=""; r.link=true; r.imported=false;
-  saveRecord(r); S.rec=r; S.show=0; S.from=null; S.view="result";
+  saveRecord(r); S.rec=r; S.show=0; S.detOpen=false; S.from=null; S.view="result";
 })();
 const SAVED_VIEW=(()=>{ try{ return JSON.parse(sget("ennea_view")||"null"); }catch(e){ return null; } })();
 render();
