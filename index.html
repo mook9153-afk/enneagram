@@ -161,6 +161,8 @@ th{font-size:.9rem}
 .fullw table.mxfit{table-layout:fixed;width:100%}
 .fullw table.mxfit td,.fullw table.mxfit th{padding:0 2px;height:var(--rh,30px);line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:clip}
 .fullw table.mxfit th:first-child{width:92px}
+.fullw table.mxfit th{font-size:1em}
+.fullw table.mxfit th.hd{height:auto;white-space:normal;line-height:1.15;padding:3px 1px;font-size:.92em}
 .mall{display:grid;grid-template-columns:270px 1fr;gap:18px;align-items:start;margin-top:8px}
 .mside>div{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:14px 16px;margin-bottom:14px}
 .mside h4{margin:0 0 8px;font-size:1rem}
@@ -194,6 +196,35 @@ body.tw .cv3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px;align-i
 body.tw .cv3 h3{margin-top:10px}
 body.tw .tw2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
 }
+.mxkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:.92rem}
+.mxkey span{display:inline-flex;align-items:center;gap:7px}
+.mxkey i{font-style:normal;font-weight:700;width:30px;height:24px;border-radius:5px;border:1px solid #cfc6b8;display:grid;place-items:center;font-size:.86rem}
+.mxl{display:grid;grid-template-columns:1fr 310px;gap:18px;align-items:start}
+.mrel>div{border:1px solid var(--line);border-radius:14px;background:#fffdf9;margin-bottom:10px;overflow:hidden}
+.mrel .rh{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font-weight:700;user-select:none}
+.mrel .rh:hover{background:#f1ede4}
+.mrel .rh i{width:12px;height:12px;border-radius:50%;flex:none}
+.mrel .rh span{margin-left:auto;font-weight:400;color:var(--sub);font-size:.9rem}
+.mrel .rb{padding:2px 14px 12px;font-size:.95rem;line-height:1.9;max-height:46vh;overflow:auto}
+.mrel .rb p{margin:0 0 6px;color:var(--sub);font-size:.86rem;line-height:1.5}
+.mtl{display:grid;grid-template-columns:minmax(360px,1fr) 2fr;gap:24px;align-items:start}
+.mtl .pane{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:14px 16px;margin-bottom:16px}
+.mtl h3{margin-top:0}
+@media(max-width:1100px){.mxl,.mtl{grid-template-columns:1fr}}
+@media print{.mxl,.mtl{grid-template-columns:1fr}.mrel .rb{max-height:none}}
+.mside .sc{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0}
+.mside .sc+.sc{border-top:1px solid var(--line)}
+.mside .sc b{font-size:1.02rem}
+.mmodal{position:fixed;inset:0;background:rgba(43,39,36,.45);z-index:50;display:grid;place-items:center;padding:20px}
+.mmodal>div{background:#fffdf9;border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.mmodal h3{margin:0;font-size:1.2rem}
+.mmodal .sec{background:#f7f4ee;border-radius:12px;padding:12px 14px;margin-top:14px}
+.mmodal .sec>b{display:flex;align-items:center;gap:8px}
+.mmodal .sec>b i{width:12px;height:12px;border-radius:50%;flex:none}
+.mmodal ul{list-style:none;margin:8px 0 0;padding:0}
+.mmodal li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+.mmodal li span{color:var(--sub);font-size:.93rem}
+@media print{.mmodal{display:none}}
 .mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}
 @media(max-width:1100px){.mcols{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}}
 @media(max-width:860px){.fullw{width:auto;margin-left:0}}
@@ -2300,11 +2331,13 @@ function mindTrend(mv){
   const sts=rs.map(r=>mindStats(mv,r)), labels=rs.map(r=>r+"회차"), names=mv.roster.slice().sort(byNo);
   const top=(st,k)=>st.rows.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k]||byNo(a.name,b.name)).slice(0,5).map(r=>`${esc(r.name)}(${r[k]})`).join(", ")||"-";
   return `${rs.length<2?`<div class="note">지금은 1회차만 있어요. '새 회차 시작'으로 다음 검사를 하면 여기에서 변화를 비교할 수 있어요. 학기 초, 중간, 학기 말처럼 간격을 두고 하면 좋아요.</div>`:""}
-    <h3>우리 반 전체 점수</h3>
-    <p class="sub">학생별 점수(가까운 거리 +2, 친해지고 싶음 +1, 아직 어색한 거리 −1)를 모두 더한 값이에요. 클수록 반 안에 가까운 관계가 많아요.</p>
+    <div class="mtl"><div>
+    <div class="pane"><h3>우리 반 점수 변화</h3>
     ${mindLine([{n:"우리 반 점수",c:"#2f5d50",v:sts.map(s=>s.total.score)}],labels,200)}
-    <h3>가까움 · 어색함 · 친해지고 싶음</h3>
-    ${mindLine([{n:"가까운 거리",c:"#5f8f7f",v:sts.map(s=>s.total.near)},{n:"아직 어색한 거리",c:"#b9553f",v:sts.map(s=>s.total.far)},{n:"친해지고 싶어요",c:"#c2952f",v:sts.map(s=>s.total.want)}],labels,230)}
+    <p class="sub" style="margin-bottom:0">학생별 점수(가까운 거리 +2, 친해지고 싶음 +1, 아직 어색한 거리 −1)를 모두 더한 값이에요. 클수록 반 안에 가까운 관계가 많아요.</p></div>
+    <div class="pane"><h3>가까움 · 어색함 · 친해지고 싶음 변화</h3>
+    ${mindLine([{n:"가까운 거리",c:"#5f8f7f",v:sts.map(s=>s.total.near)},{n:"아직 어색한 거리",c:"#b9553f",v:sts.map(s=>s.total.far)},{n:"친해지고 싶어요",c:"#c2952f",v:sts.map(s=>s.total.want)}],labels,230)}</div>
+    </div><div>
     <h3>회차별 정리</h3>
     <div style="overflow-x:auto"><table>
       <tr><th>회차</th><th>응답</th><th>서로 가까운 사이</th><th>서로 어색한 사이</th><th>가까움을 많이 받은 학생</th><th>어색함을 많이 받은 학생</th></tr>
@@ -2314,44 +2347,63 @@ function mindTrend(mv){
     <p class="sub">칸의 큰 숫자는 점수, 괄호 안은 받은 가까움 / 받은 어색함이에요.</p>
     ${mCols(`<th>이름</th>${labels.map(l=>`<th>${l}</th>`).join("")}${rs.length>1?"<th>변화</th>":""}`,
       names.map(n=>{ const rr=sts.map(s=>s.rows.find(x=>x.name===n)), diff=rr[rr.length-1].score-rr[0].score;
-        return `<tr><td><b>${esc(n)}</b></td>${rr.map(r=>`<td><b>${r.score}</b> <span class="sub">(${r.near}/${r.far})</span></td>`).join("")}${rs.length>1?`<td style="font-weight:700;color:${diff>0?"#2f6d57":diff<0?"#a8463c":"#756b62"}">${diff>0?"+":""}${diff}</td>`:""}</tr>`; }))}`;
+        return `<tr><td><b>${esc(n)}</b></td>${rr.map(r=>`<td><b>${r.score}</b> <span class="sub">(${r.near}/${r.far})</span></td>`).join("")}${rs.length>1?`<td style="font-weight:700;color:${diff>0?"#2f6d57":diff<0?"#a8463c":"#756b62"}">${diff>0?"+":""}${diff}</td>`:""}</tr>`; }))}
+    </div></div>`;
 }
 // 학생 수가 많으면 표를 옆으로 2~3단으로 나눠 한 화면에 들어오게 한다
 const mCols=(head,rows)=>{ const n=rows.length>24?3:rows.length>10?2:1, per=Math.ceil(rows.length/n)||1;
   return `<div class="mcols" style="--n:${n}">${Array.from({length:n},(_,i)=>`<div style="overflow-x:auto"><table><tr>${head}</tr>${rows.slice(i*per,(i+1)*per).join("")}</table></div>`).join("")}</div>`; };
 // 전체 보기: 왼쪽에 우리 반 점수와 많이 받은 학생, 오른쪽에 학생별 표 한 장 (제목을 누르면 정렬, 숫자를 누르면 누구인지)
 function mindAll(st){
-  const so=S.mSort||{k:"no",d:1}, ce=S.mCell||{}, kids=st.rows.filter(r=>!r.teacher);
-  const cols=[["no","번호"],["name","이름"],["score","점수"],["gNear","준 가까움"],["gFar","준 어색함"],["want","친해지고 싶다는 수"],["near","받은 가까움"],["far","받은 어색함"]];
-  const rows=st.rows.slice().sort((x,y)=>{ if(x.teacher!==y.teacher) return x.teacher?1:-1;
+  const so=S.mSort||{k:"no",d:1}, ce=S.mCell||{};
+  // 관심 받은 수: 가까움·어색함·친해지고 싶음 가운데 하나라도 고름을 받은 횟수 (보통 거리로만 고른 것은 세지 않는다)
+  const noticed=n=>st.kids.filter(b=>{ if(b===n) return false; const v=st.get(b,n); return v&&(v.d===1||v.d===3||v.w); });
+  const all=st.rows.map(r=>Object.assign({},r,{att:noticed(r.name).length})), kids=all.filter(r=>!r.teacher);
+  const cols=[["no","번호",""],["name","이름",""],["score","친밀도 점수","받은 가까움 ×2 + 친해지고 싶다는 수 − 받은 어색함"],["att","관심 받은 수","가까움·어색함·친해지고 싶음 가운데 하나라도 고름을 받은 횟수"],
+    ["gNear","준 가까움","이 학생이 가까운 거리로 고른 친구 수"],["gFar","준 어색함","이 학생이 아직 어색한 거리로 고른 친구 수"],
+    ["near","받은 가까움","이 학생을 가까운 거리로 고른 친구 수"],["far","받은 어색함","이 학생을 아직 어색한 거리로 고른 친구 수"],["want","친해지고 싶다는 수","이 학생과 친해지고 싶다고 한 친구 수"]];
+  const rows=all.slice().sort((x,y)=>{ if(x.teacher!==y.teacher) return x.teacher?1:-1;
     if(so.k==="no") return so.d*byNo(x.name,y.name);
     if(so.k==="name"){ const nm=r=>String(r.name).replace(/^\d+\s*/,""); return so.d*nm(x).localeCompare(nm(y),"ko") || byNo(x.name,y.name); }
     const v=r=>(so.k[0]==="g"&&!r.done)?-1e9*so.d:r[so.k]; return so.d*(v(x)-v(y)) || byNo(x.name,y.name); });
-  const who=(n,k)=>{ const f={near:[b=>st.get(b,n),v=>v.d===1],far:[b=>st.get(b,n),v=>v.d===3],want:[b=>st.get(b,n),v=>v.w],gNear:[b=>st.get(n,b),v=>v.d===1],gFar:[b=>st.get(n,b),v=>v.d===3]}[k];
-    return (k[0]==="g"?st.names:st.kids).filter(b=>{ if(b===n) return false; const v=f[0](b); return v&&f[1](v); }); };
-  const lab={near:"을(를) 가까운 거리로 고른 친구",far:"을(를) 아직 어색한 거리로 고른 친구",want:"와(과) 친해지고 싶다고 한 친구",gNear:"이(가) 가까운 거리로 고른 친구",gFar:"이(가) 아직 어색한 거리로 고른 친구"};
-  const num=(r,k,red)=>{ const v=r[k]; if(k[0]==="g"&&!r.done) return "-"; if(!v) return `<span class="sub">0</span>`;
-    return `<button class="num${ce.n===r.name&&ce.k===k?" on":""}" data-act="mcell" data-v="${esc(r.name)}|${k}" style="${red&&!(ce.n===r.name&&ce.k===k)?"color:#a8463c;font-weight:700":""}">${v}</button>`; };
+  // 누가 골랐는지 (까닭이 있으면 함께)
+  const SEC={near:["#5f8f7f","을(를) 가까운 거리로 고른 친구",(n,b)=>st.get(b,n),v=>v.d===1,0],
+    far:["#b9553f","와(과) 아직 어색한 거리라고 고른 친구",(n,b)=>st.get(b,n),v=>v.d===3,0],
+    want:["#c2952f","와(과) 친해지고 싶다고 한 친구",(n,b)=>st.get(b,n),v=>v.w,0],
+    gNear:["#5f8f7f","이(가) 가까운 거리로 고른 친구",(n,b)=>st.get(n,b),v=>v.d===1,1],
+    gFar:["#b9553f","이(가) 아직 어색한 거리로 고른 친구",(n,b)=>st.get(n,b),v=>v.d===3,1]};
+  const sec=(n,k)=>{ const [c,lab,get,ok,given]=SEC[k], list=(given?st.names:st.kids).filter(b=>b!==n).map(b=>[b,get(n,b)]).filter(x=>x[1]&&ok(x[1]));
+    return `<div class="sec"><b><i style="background:${c}"></i>${esc(n)}${lab} · ${list.length}명</b>
+      ${list.length?`<ul>${list.map(([b,v])=>`<li><b>${esc(b)}</b><span>${v.why&&k!=="want"?esc(v.why):""}</span></li>`).join("")}</ul>`:`<p class="sub" style="margin:6px 0 0">없어요</p>`}</div>`; };
+  const KEYS={score:["near","want","far"],att:["near","far","want"]};
+  const modal=()=>{ if(!ce.n || !all.some(r=>r.name===ce.n)) return ""; const ks=KEYS[ce.k]||[ce.k], r=all.find(x=>x.name===ce.n);
+    return `<div class="mmodal noprint" data-act="mclose"><div data-act="mnoop">
+      <div class="row between"><h3>${esc(ce.n)} ${ce.k==="score"?`· 친밀도 점수 ${r.score}점`:ce.k==="att"?`· 관심 받은 수 ${r.att}`:""}</h3><button class="btn ghost small" data-act="mclose">✕ 닫기</button></div>
+      ${ce.k==="score"?`<p class="sub" style="margin:8px 0 0">받은 가까움 ${r.near} × 2 + 친해지고 싶다는 수 ${r.want} − 받은 어색함 ${r.far} = ${r.score}점</p>`:""}
+      ${ks.map(k=>sec(ce.n,k)).join("")}
+      <p class="sub" style="margin:12px 0 0">옆에 적힌 글은 학생이 직접 쓴 까닭이에요. 이 내용은 선생님만 볼 수 있어요.</p></div></div>`; };
+  const num=(r,k,red)=>{ const v=r[k]; if(k[0]==="g"&&!r.done) return "-"; if(!v && k!=="score") return `<span class="sub">0</span>`;
+    return `<button class="num" data-act="mcell" data-v="${esc(r.name)}|${k}" style="${k==="score"?"font-weight:800":red?"color:#a8463c;font-weight:700":""}">${v}</button>`; };
   const top=(k)=>{ const a=kids.filter(r=>r[k]>0).sort((x,y)=>y[k]-x[k]||byNo(x.name,y.name)).slice(0,5);
     return a.length?`<ol>${a.map((r,i)=>`<li><i>${i+1}</i><b>${esc(r.name)}</b><span>${r[k]}명</span></li>`).join("")}</ol>`:`<p class="sub" style="margin:0">없어요</p>`; };
   const mp=Math.max(1,Math.min(10,Math.floor((((window.innerHeight||800)-110)/(rows.length+1)-27)/2)));
+  const att=kids.reduce((n,r)=>n+r.att,0);
   return `<div class="mall">
     <div class="mside">
-      <div><h4>우리 반 점수</h4><div class="big">${st.total.score}점</div>
-        <p class="sub" style="margin:8px 0 0">가까움 ${st.total.near} · 어색함 ${st.total.far} · 친해지고 싶음 ${st.total.want}<br>점수는 가까운 거리 +2, 친해지고 싶음 +1, 아직 어색한 거리 −1이에요.</p></div>
+      <div><div class="sc"><b>우리 반 친밀도 점수</b><span class="big">${st.total.score}점</span></div>
+        <div class="sc"><b>우리 반 관심 점수</b><span class="big">${att}점</span></div>
+        <p class="sub" style="margin:8px 0 0"><b>친밀도 점수</b>는 학생마다 받은 가까움 ×2 + 친해지고 싶다는 수 − 받은 어색함을 구해 모두 더한 값이에요. 클수록 반 안에 가까운 관계가 많아요.<br><b>관심 점수</b>는 가까움·어색함·친해지고 싶음 가운데 하나라도 고름을 받은 횟수를 모두 더한 값이에요. 관심 받은 수가 적은 학생은 친구들 눈에 잘 띄지 않는 학생일 수 있어요.</p></div>
       <div><h4>가까움을 많이 받은 학생</h4>${top("near")}</div>
       <div><h4>어색함을 많이 받은 학생</h4>${top("far")}<p class="sub" style="margin:8px 0 0">먼저 살펴봐 주세요.</p></div>
     </div>
     <div><div class="mtw"><div style="overflow-x:auto"><table class="mt" style="--mp:${mp}px">
-      <tr>${cols.map(([k,l])=>`<th class="${so.k===k?"srt":""}" data-act="msort" data-v="${k}">${l} ${so.k===k?(so.d>0?"▲":"▼"):`<span style="color:#c9c0b3">↕</span>`}</th>`).join("")}</tr>
-      ${rows.map(r=>{ const open=ce.n===r.name, list=open?who(r.name,ce.k):[];
-        return `<tr class="${open?"sel":""}"><td>${r.teacher?"-":(parseInt(r.name,10)||"-")}</td>
+      <tr>${cols.map(([k,l,h])=>`<th class="${so.k===k?"srt":""}" data-act="msort" data-v="${k}" title="${h}">${l} ${so.k===k?(so.d>0?"▲":"▼"):`<span style="color:#c9c0b3">↕</span>`}</th>`).join("")}</tr>
+      ${rows.map(r=>`<tr class="${ce.n===r.name?"sel":""}"><td>${r.teacher?"-":(parseInt(r.name,10)||"-")}</td>
         <td style="text-align:left"><b>${esc(r.name)}</b>${r.teacher?` <span class="tag" style="background:#dfe8f3">선생님</span>`:r.done?"":` <span class="tag">미응답</span>`}</td>
-        <td><b>${r.score}</b></td><td>${num(r,"gNear")}</td><td>${num(r,"gFar",1)}</td><td>${num(r,"want")}</td><td>${num(r,"near")}</td><td>${num(r,"far",1)}</td></tr>
-        ${open?`<tr class="sel"><td class="who" colspan="8"><b>${esc(r.name)}</b>${lab[ce.k]} ${list.length}명: ${list.map(esc).join(", ")||"없어요"}</td></tr>`:""}`; }).join("")}
+        <td>${num(r,"score")}</td><td>${num(r,"att")}</td><td>${num(r,"gNear")}</td><td>${num(r,"gFar",1)}</td><td>${num(r,"near")}</td><td>${num(r,"far",1)}</td><td>${num(r,"want")}</td></tr>`).join("")}
     </table></div></div>
-    <p class="sub" style="margin:8px 0 0">표의 제목을 누르면 그 순서로 줄을 세워요. 밑줄 친 숫자를 누르면 누구인지 바로 아래에 나와요. '받은' 수는 다른 친구들이 이 학생을 고른 횟수예요.</p></div>
-  </div>`;
+    <p class="sub" style="margin:8px 0 0">밑줄 친 숫자를 누르면 누가 그렇게 골랐는지와 학생이 쓴 까닭이 창으로 떠요. 친밀도 점수를 누르면 가까움·친해지고 싶음·어색함을 한꺼번에 볼 수 있어요. 표의 제목을 누르면 그 순서로 줄을 세워요.</p></div>
+  </div>${modal()}`;
 }
 function teacherMind(mv){
   const round=Math.min(Math.max(1,S.mRound||mv.round),mv.round), st=mindStats(mv,round), sub=S.mSub||"all";
@@ -2383,12 +2435,21 @@ function teacherMind(mv){
   if(sub==="uni") s+=`<h2>유니버스 보기</h2>`+mindUniverse(st);
   else if(sub==="types") s+=mindTypes(st);
   else if(sub==="matrix") s+=`<h2 id="mxtop">전체 표</h2>
-    <p class="sub">가로줄이 고른 학생, 세로줄이 고름을 받은 학생이에요. 1 가까운 거리, 2 보통 거리, 3 아직 어색한 거리, ★ 친해지고 싶은 친구.</p>
-    <div style="overflow-x:auto"><table class="mx mxfit" style="text-align:center;${(()=>{ const rh=Math.max(20,Math.min(40,Math.floor(((window.innerHeight||800)-100)/(st.kids.length+1)))), cw=((window.innerWidth||1300)-64-60-92)/(st.names.length||1); return `--rh:${rh}px;font-size:${Math.max(10,Math.min(16,Math.floor(rh*.52),Math.floor(cw/3.4)))}px`; })()}">
-      <tr><th style="white-space:normal;font-size:.8em">고른 ↓ / 받은 →</th>${st.names.map(n=>`<th style="text-align:center">${esc(n)}</th>`).join("")}</tr>
+    <p class="sub" style="margin-bottom:6px">가로줄이 고른 학생, 세로줄이 고름을 받은 학생이에요. 칸의 색과 숫자는 이런 뜻이에요.</p>
+    <div class="mxkey"><span><i style="background:#e4efe8;">1</i>초록색 · 가까운 거리</span><span><i style="background:#fffdf9;">2</i>흰색 · 보통 거리</span><span><i style="background:#f8e1d6;color:#a8463c">3</i>분홍색 · 아직 어색한 거리</span><span><i style="background:#fffdf9;">★</i>친해지고 싶은 친구</span><span><i style="background:#ebe5da;">–</i>회색 · 자기 자신</span><span><i style="background:#fffdf9;"></i>빈칸 · 아직 응답하지 않음</span></div>
+    <div class="mxl"><div style="overflow-x:auto;min-width:0"><table class="mx mxfit" style="text-align:center;${(()=>{ const rh=Math.max(20,Math.min(40,Math.floor(((window.innerHeight||800)-140)/(st.kids.length+1)))), cw=(Math.min(1640,window.innerWidth||1300)-64-60-92-328)/(st.names.length||1); return `--rh:${rh}px;font-size:${Math.max(10,Math.min(16,Math.floor(rh*.52),Math.floor(cw/3.4)))}px`; })()}">
+      <tr><th style="white-space:normal;font-size:.8em">고른 ↓ / 받은 →</th>${st.names.map(n=>{ const m=/^(\d+)\s*(.+)$/.exec(n); return `<th class="hd" style="text-align:center">${m?`${m[1]}<br>${esc(m[2])}`:esc(n)}</th>`; }).join("")}</tr>
       ${st.kids.map(a=>`<tr><th>${esc(a)}</th>${st.names.map(b=>{ if(a===b) return `<td style="background:#ebe5da;text-align:center">–</td>`; const v=st.get(a,b); if(!v) return `<td></td>`;
         return `<td style="text-align:center;${v.d===1?"background:#e4efe8":v.d===3?"background:#f8e1d6;color:#a8463c;font-weight:700":""}">${v.d}${v.w?"★":""}</td>`; }).join("")}</tr>`).join("")}
-    </table></div>`;
+    </table></div>
+    <div class="mrel">${[
+      ["mutual","#5f8f7f","서로 가까운 사이","두 학생이 서로를 가까운 거리로 골랐어요. 모둠을 짤 때 안정감을 줘요.",st.mutual.map(pair)],
+      ["want","#c2952f","친해지고 싶어 하는 마음","한 학생이 친해지고 싶다고 했지만 상대는 아직 가까운 거리로 고르지 않았어요. 짝이나 모둠으로 이어 줄 수 있어요.",st.wantOne.map(arrow)],
+      ["one","#d98a5f","한쪽만 어색한 사이","한 학생만 아직 어색한 거리로 골랐어요. 화살표가 고른 방향이에요.",st.oneFar.map(arrow)],
+      ["far","#b9553f","서로 어색한 사이","두 학생이 서로를 아직 어색한 거리로 골랐어요. 자리와 모둠을 정할 때 살펴봐 주세요.",st.mutualFar.map(pair)]
+    ].map(([k,c,t,h,items])=>`<div><div class="rh" data-act="mrel" data-v="${k}" role="button"><i style="background:${c}"></i>${t}<span>${items.length} ${S.mRel===k?"▲":"▼"}</span></div>
+      ${S.mRel===k?`<div class="rb"><p>${h}</p>${items.length?items.join("<br>"):"없어요"}</div>`:""}</div>`).join("")}
+      <p class="sub" style="margin:4px 2px 0">묶음 이름을 누르면 해당하는 학생들이 펼쳐져요.</p></div></div>`;
   else s+=mindAll(st)+`
     ${st.tn?(()=>{ const pick=f=>st.kids.filter(a=>{ const v=st.get(a,st.tn); return v&&f(v); }).map(esc);
       return `<h2>선생님과의 마음거리</h2>
@@ -2644,7 +2705,7 @@ function teacherOnline(){
   ${cur?`<div class="tpair">${feelGuideCard()}${teacherTypeCard()}</div>
   ${foldCard("res",`학생 검사 결과 <span class="sub">${list.length}명</span>`,tSummary(list,false),"","tres")}
   ${tTable(list, cur.name, `<button class="btn ghost small" data-act="backup">백업 파일 저장</button>`)}
-  <div class="tpair">${foldCard("info",`학생들에게 이렇게 알려 주세요 <span class="sub">반 코드 ${cur.code} · QR코드</span>`,`
+  <div class="tpair">${foldCard("info",`검사하는 방법 <span class="sub">반 코드 ${cur.code} · QR코드</span>`,`
     <div class="calm noprint" style="margin:0">
       첫 화면에서 <b>'반에서 검사하기'</b>를 누르고 반 코드 <b style="font-size:1.3rem;letter-spacing:.15em">${cur.code}</b> 를 적어요.
       <br>이름은 <b>번호와 이름 두 글자</b>(예: 1번 강비채 → 1강비), 비밀번호는 <b>숫자 4자리</b>를 스스로 정해요. 같은 이름과 비밀번호로 다시 들어오면 자기 결과를 볼 수 있어요.
@@ -3106,9 +3167,11 @@ Object.assign(A,{
   mteach(){ if(S.mv) return tcall("setMind",{code:S.vcls,teacher:!S.mv.teacher},j=>{ S.mv=j; if(j.classes) S.tclasses=j.classes; }); },
   mround(v){ S.mRound=+v; S.muSel=""; S.mCell=null; render(); },
   msort(k){ const so=S.mSort||{k:"no",d:1}; S.mSort = so.k===k ? {k,d:-so.d} : {k,d:(k==="no"||k==="name")?1:-1}; render(); },
-  mcell(v){ const i=v.lastIndexOf("|"), n=v.slice(0,i), k=v.slice(i+1); S.mCell = S.mCell&&S.mCell.n===n&&S.mCell.k===k ? null : {n,k}; render(); },
-  msub(v){ S.mSub=v; S.muSel=""; render(); const el=document.getElementById(v==="matrix"?"mxtop":"msubs")||document.getElementById("msubs"); if(el && cvIsTeacher()) el.scrollIntoView({block:"start"}); },
+  mcell(v){ const i=v.lastIndexOf("|"), n=v.slice(0,i), k=v.slice(i+1); S.mCell={n,k}; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  msub(v){ S.mSub=v; S.muSel=""; S.mCell=null; render(); const el=document.getElementById(v==="matrix"?"mxtop":"msubs")||document.getElementById("msubs"); if(el && cvIsTeacher()) el.scrollIntoView({block:"start"}); },
   mcfg(){ S.mCfg=!S.mCfg; render(); },
+  mclose(){ S.mCell=null; const y=window.scrollY; render(); window.scrollTo(0,y); },
+  mrel(k){ S.mRel = S.mRel===k ? "" : k; render(); },
   musel(v){ S.muSel = S.muSel===v ? "" : (v||""); render(); },
   mufilter(v){ S.muShow={...S.muShow,[v]:S.muShow[v]?0:1}; render(); },
   mnew(){
@@ -3172,6 +3235,7 @@ document.addEventListener("click",e=>{
   const f=A[b.dataset.act]; if(f) f(b.dataset.v);
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && S.mCell){ A.mclose(); return; }
   if(e.key!=="Enter") return;
   if(e.target.id==="nm"||e.target.id==="cc"||e.target.id==="pn") A.start(); else if(e.target.id==="pw") A.pw();
   else if(e.target.id==="tpw") (S.tform==="signup"?A.tsignup:A.tlogin)(); else if(e.target.id==="fid"||e.target.id==="fnm") A.tforgot(); else if(e.target.id==="tcn") A.tnew(); else if(e.target.id==="tnp") A.tpwsave();
